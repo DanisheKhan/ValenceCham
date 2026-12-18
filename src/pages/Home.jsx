@@ -24,9 +24,8 @@ import { FamilyMotif } from "@/components/ui/FamilyMotif";
 import { MoleculeVisual } from "@/components/ui/MoleculeVisual";
 import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
-import { DocumentationFlow } from "@/components/visuals/DocumentationFlow";
 import { PolandHubBand } from "@/components/visuals/PolandHubBand";
-import { QuoteForm } from "@/components/forms/QuoteForm";
+import { SupplyStandardsBand } from "@/components/visuals/SupplyStandardsBand";
 
 // Lazy-load Three.js + GSAP ScrollTrigger so initial HTML/CSS paints instantly
 const MoleculeScene3D = lazy(() =>
@@ -42,14 +41,18 @@ export function Home() {
 
   const featuredFamilies = getFeaturedFamilies();
   const additionalFamilies = families.filter((f) => !f.featured);
-  const totalProducts = getPublishedProducts().length;
+  const publishedProducts = getPublishedProducts();
+  const totalProducts = publishedProducts.length;
   const latestMilestone = getPublishedMilestones()[0] ?? null;
 
-  const marqueeItems = industries.map((industry) => ({
-    to: localePath(lang, `/industries/${industry.slug}`),
-    label: getLocalized(industry.name, lang),
-    count: getProductsByIndustry(industry.slug).length,
-  }));
+  // Scroll real individual chemical categories (distinct from the Industries grid below)
+  const marqueeItems = publishedProducts
+    .filter((_, idx) => idx % 2 === 0)
+    .slice(0, 12)
+    .map((product) => ({
+      to: localePath(lang, `/products/${product.family}/${product.slug}`),
+      label: getLocalized(product.name, lang),
+    }));
 
   const industryItems = industries.map((industry) => {
     const count = getProductsByIndustry(industry.slug).length;
@@ -314,43 +317,9 @@ export function Home() {
         </Reveal>
       </Section>
 
-      {/* 4. Interactive Workflow — How Supply & Documentation Works */}
-      <Section tone="white" bordered ariaLabelledBy="home-workflow-heading">
-        <Reveal>
-          <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
-                {copy.nav.qualityDocuments}
-              </p>
-              <h2
-                id="home-workflow-heading"
-                className="mt-2 text-2xl font-semibold tracking-[-0.028em] text-green-900 sm:text-3xl"
-              >
-                {lang === "pl"
-                  ? "Jak przebiega dobór i dokumentacja produktu"
-                  : "From technical brief to verified documentation"}
-              </h2>
-            </div>
-            <Link
-              to={localePath(lang, "/company#quality-documents")}
-              className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 transition-colors hover:text-green-800"
-            >
-              {copy.nav.qualityDocuments}
-              <ArrowRight
-                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <DocumentationFlow interactive />
-        </Reveal>
-      </Section>
-
-      {/* 5. Full-section Manufacturing readiness showcase with oversized interactive Europe & Poland globe */}
+      {/* 4. Full-section Poland Hub showcase with oversized interactive Europe & Poland globe (exclusive to Home) */}
       <PolandHubBand
+        id="poland-hub"
         headingId="home-poland-heading"
         eyebrow={latestMilestone ? copy.home.updateEyebrow : copy.home.polandEyebrow}
         heading={
@@ -377,59 +346,80 @@ export function Home() {
         }
       />
 
-      {/* 6. Direct enquiry split */}
-      <Section tone="white" bordered ariaLabelledBy="home-contact-heading">
+      {/* 5. Technical standards & buyer commitments (distinct from Company's 4-step workflow) */}
+      <SupplyStandardsBand />
+
+      {/* 6. Signature dark-emerald contact CTA band (keeps full QuoteForm exclusive to /contact) */}
+      <Section tone="tint" bordered ariaLabelledBy="home-contact-heading">
         <Reveal>
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
-                {copy.nav.contact}
-              </p>
-              <h2
-                id="home-contact-heading"
-                className="mt-2.5 text-2xl font-semibold tracking-[-0.028em] text-green-900 sm:text-3xl"
-              >
-                {copy.home.contactHeading}
-              </h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-brand-muted">
-                {copy.home.contactSub}
-              </p>
+          <div className="relative overflow-hidden rounded-3xl bg-green-900 px-7 py-12 text-white shadow-[0_24px_56px_-28px_rgba(18,51,43,0.45)] sm:px-12 sm:py-14">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-mint/15 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 left-12 size-64 rounded-full bg-green-700/35 blur-3xl"
+            />
 
-              <div className="mt-8 space-y-2 border-t border-border pt-6 text-sm">
-                <p className="font-semibold text-green-900">{company.legal}</p>
-                <p className="text-brand-muted">{getLocalized(company.address, lang)}</p>
-                <div className="flex items-center gap-1.5 pt-1">
-                  <a
-                    href={`mailto:${company.email}`}
-                    className="font-medium text-green-700 underline-offset-4 hover:underline"
-                  >
-                    {company.email}
-                  </a>
-                  <CopyButton
-                    value={company.email}
-                    label={lang === "pl" ? "Kopiuj email" : "Copy email"}
-                    copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                  />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <a
-                    href={company.phoneHref}
-                    className="tabular-nums text-green-900 hover:text-green-700"
-                  >
-                    {company.phone}
-                  </a>
-                  <CopyButton
-                    value={company.phone}
-                    label={lang === "pl" ? "Kopiuj telefon" : "Copy phone"}
-                    copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                  />
-                </div>
+            <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <p className="inline-flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.14em] text-mint uppercase">
+                  <span className="size-1.5 rounded-full bg-mint" aria-hidden="true" />
+                  {copy.nav.contact}
+                </p>
+                <h2
+                  id="home-contact-heading"
+                  className="mt-3 text-2xl font-semibold tracking-[-0.028em] text-white sm:text-4xl"
+                >
+                  {copy.home.contactHeading}
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-green-100/85 sm:text-base">
+                  {copy.home.contactSub}
+                </p>
               </div>
-            </div>
 
-            <div className="lg:col-span-7">
-              <div className="rounded-2xl border border-[#D4E5DC] bg-white p-6 shadow-[0_1px_3px_rgba(18,51,43,0.04),0_14px_34px_-22px_rgba(15,107,79,0.16)] sm:p-8">
-                <QuoteForm compact />
+              <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
+                <Button
+                  to={localePath(lang, "/contact")}
+                  variant="secondary"
+                  size="lg"
+                  className="vc-cta-sheen rounded-full border-white/20 bg-white px-7 text-green-900 hover:bg-green-50"
+                >
+                  {copy.home.heroSecondaryCta}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Button>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-green-100/80 lg:justify-end">
+                  <span className="inline-flex items-center gap-1.5">
+                    <a
+                      href={`mailto:${company.email}`}
+                      className="font-medium text-white underline-offset-4 hover:underline"
+                    >
+                      {company.email}
+                    </a>
+                    <CopyButton
+                      value={company.email}
+                      label={lang === "pl" ? "Kopiuj email" : "Copy email"}
+                      copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
+                      className="text-green-100/80 hover:bg-white/10 hover:text-white"
+                    />
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <a
+                      href={company.phoneHref}
+                      className="tabular-nums font-medium text-white hover:underline"
+                    >
+                      {company.phone}
+                    </a>
+                    <CopyButton
+                      value={company.phone}
+                      label={lang === "pl" ? "Kopiuj telefon" : "Copy phone"}
+                      copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
+                      className="text-green-100/80 hover:bg-white/10 hover:text-white"
+                    />
+                  </span>
+                </div>
               </div>
             </div>
           </div>

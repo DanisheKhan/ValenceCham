@@ -16,7 +16,7 @@ import { ImageSlot } from "@/components/ui/ImageSlot";
 import { DocsList } from "@/components/products/DocsList";
 import { PortfolioBars } from "@/components/visuals/PortfolioBars";
 import { DocumentationFlow } from "@/components/visuals/DocumentationFlow";
-import { PolandHubBand } from "@/components/visuals/PolandHubBand";
+import { ManufacturingRoadmap } from "@/components/visuals/ManufacturingRoadmap";
 import { Reveal } from "@/components/ui/Reveal";
 
 function FocusGlyph({ type }) {
@@ -387,32 +387,52 @@ export function Company() {
         </div>
       </Section>
 
-      {/* Consolidated Manufacturing full-section showcase — Our plans for Poland */}
-      <PolandHubBand
+      {/* Consolidated Manufacturing roadmap section — distinct from Home's Europe globe */}
+      <Section
         id="manufacturing"
-        headingId="manufacturing-heading"
-        eyebrow={copy.nav.manufacturing}
-        heading={copy.manufacturing.heading}
-        body={manufacturing.showPlans !== false ? copy.manufacturing.body : undefined}
-        afterContent={
-          <>
-            <ManufacturingFacts data={manufacturing} />
-
-            {hasImages && (
-              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-                {manufacturing.images.map((image, idx) => (
-                  <ImageSlot
-                    key={image.src ?? idx}
-                    src={image.src}
-                    alt={getLocalized(image.alt, lang)}
-                    caption={getLocalized(image.caption, lang)}
-                  />
-                ))}
-              </div>
+        tone="tint"
+        bordered
+        spacing="default"
+        className="scroll-mt-20"
+        ariaLabelledBy="manufacturing-heading"
+      >
+        <Reveal>
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
+              <span className="size-1.5 rounded-full bg-mint" aria-hidden="true" />
+              {copy.nav.manufacturing}
+            </p>
+            <h2
+              id="manufacturing-heading"
+              className="mt-2.5 text-2xl font-semibold tracking-[-0.026em] text-green-900 sm:text-3xl"
+            >
+              {copy.manufacturing.heading}
+            </h2>
+            {manufacturing.showPlans !== false && (
+              <p className="mt-3 text-sm leading-relaxed text-brand-muted sm:text-base">
+                {copy.manufacturing.body}
+              </p>
             )}
-          </>
-        }
-      />
+          </div>
+
+          <ManufacturingRoadmap />
+
+          <ManufacturingFacts data={manufacturing} />
+
+          {hasImages && (
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {manufacturing.images.map((image, idx) => (
+                <ImageSlot
+                  key={image.src ?? idx}
+                  src={image.src}
+                  alt={getLocalized(image.alt, lang)}
+                  caption={getLocalized(image.caption, lang)}
+                />
+              ))}
+            </div>
+          )}
+        </Reveal>
+      </Section>
 
       {/* Consolidated Quality & Documents section */}
       <Section
