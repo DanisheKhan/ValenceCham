@@ -1,45 +1,45 @@
 import { cn } from "@/lib/utils";
 
-export const BentoGrid = ({
-  className,
-  children
-}) => {
+/**
+ * Re-themed Aceternity BentoGrid adapted to Valence Chem's minimal light green + white palette.
+ */
+export function BentoGrid({ className, children }) {
   return (
     <div
       className={cn(
-        "mx-auto grid max-w-7xl grid-cols-1 gap-4 md:auto-rows-[18rem] md:grid-cols-3",
+        "grid grid-cols-1 gap-4 md:grid-cols-3",
         className,
       )}
     >
       {children}
     </div>
   );
-};
+}
 
-export const BentoGridItem = ({
+export function BentoGridItem({
   className,
   title,
   description,
   header,
-  icon
-}) => {
+  icon,
+}) {
   return (
     <div
       className={cn(
-        "group/bento shadow-input row-span-1 flex flex-col justify-between space-y-4 rounded-xl border border-neutral-200 bg-white p-4 transition duration-200 hover:shadow-xl dark:border-white/[0.2] dark:bg-black dark:shadow-none",
+        "group/bento flex flex-col justify-between gap-4 rounded-2xl border border-border bg-white p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-mint hover:shadow-[var(--shadow-soft)]",
         className,
       )}
     >
       {header}
-      <div className="transition duration-200 group-hover/bento:translate-x-2">
-        {icon}
-        <div className="mt-2 mb-2 font-sans font-bold text-neutral-600 dark:text-neutral-200">
-          {title}
-        </div>
-        <div className="font-sans text-xs font-normal text-neutral-600 dark:text-neutral-300">
-          {description}
-        </div>
+      <div>
+        {icon && <div className="mb-3 text-green-700">{icon}</div>}
+        <h3 className="text-base font-semibold text-green-900">{title}</h3>
+        {description && (
+          <p className="mt-2 text-sm leading-relaxed text-brand-muted">
+            {description}
+          </p>
+        )}
       </div>
     </div>
   );
-};
+}

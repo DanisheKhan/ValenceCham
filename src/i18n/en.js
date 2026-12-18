@@ -1,0 +1,282 @@
+export const en = {
+  langLabel: "English",
+  langCode: "EN",
+  skipToContent: "Skip to main content",
+  eyebrow: "PG GROUP / POLAND",
+  nav: {
+    home: "Home",
+    company: "Company",
+    products: "Products",
+    industries: "Industries",
+    manufacturing: "Manufacturing",
+    qualityDocuments: "Quality & Documents",
+    contact: "Contact",
+    privacy: "Privacy notice",
+    requestQuote: "Request a quote",
+    menuOpen: "Open menu",
+    menuClose: "Close menu",
+    mainLabel: "Main navigation",
+    breadcrumbLabel: "Breadcrumb",
+    languageSwitchLabel: "Switch language",
+  },
+  home: {
+    title: "Valence Chem — Specialty chemicals for industrial production",
+    description:
+      "Based in Poland, Valence Chem is developing a range of additives, adhesion promoters and catalysts for European industry.",
+    heroHeading: "Specialty chemicals for industrial production",
+    heroSub:
+      "Based in Poland, Valence Chem is developing a range of additives, adhesion promoters and catalysts for European industry.",
+    heroPrimaryCta: "Explore products",
+    heroSecondaryCta: "Request a quote",
+    featuredHeading: "Featured product families",
+    featuredIntro:
+      "Core portfolios developed for European industrial buyers and formulators.",
+    viewAllProducts: "View all products",
+    industriesHeading: "Industries",
+    industriesIntro:
+      "Browse specialty chemistries by target industry to reach the same product records.",
+    viewAllIndustries: "All industries",
+    updateEyebrow: "Production update",
+    polandEyebrow: "Manufacturing",
+    polandTeaserHeading: "Our plans for Poland",
+    polandTeaserBody:
+      "We plan to develop manufacturing capabilities in Poland. As the project progresses, we will publish details of the production site, the product families it will handle and the stages of production carried out there.",
+    polandTeaserCta: "Read about our plans",
+    contactHeading: "Discuss a production requirement",
+    contactSub:
+      "Send us your application, target specification and approximate volume. No account required.",
+  },
+  company: {
+    title: "About Valence Chem — Valence Chem",
+    description:
+      "Valence Chem is the specialty chemicals business that PG Group is establishing in Poland.",
+    heading: "About Valence Chem",
+    body: "Valence Chem is the specialty chemicals business that PG Group is establishing in Poland. Our focus is on the materials that manufacturers use to improve fuel performance, bond different surfaces and control reactions in industrial production.",
+    qualityHeading: "Product quality and documentation",
+    qualityBody:
+      "Tell us which specification your process requires. For each enquiry, we will confirm the proposed grade, its manufacturing origin and which technical and safety documents are available for review. If you need batch-specific results, please include that in your request.",
+    detailsHeading: "Company details",
+    labels: {
+      brand: "Business name",
+      legal: "Legal entity",
+      address: "Registered address",
+      email: "Email",
+      phone: "Telephone",
+    },
+  },
+  products: {
+    title: "Products — Valence Chem",
+    description:
+      "Refinery, petrochemical, oil & gas, fuel additives and industrial specialty chemicals for European industry.",
+    heading: "Products",
+    subtitle:
+      "Refinery • Petrochemical • Oil & Gas • Fuel Additives • Industrial Specialty Chemicals",
+    intro:
+      "Product selection, specification and supply can be discussed according to the customer's process requirements and application.",
+    tabFamily: "By product family",
+    tabIndustry: "By industry",
+    viewModeLabel: "Browse products by",
+    searchLabel: "Filter by product name",
+    searchPlaceholder: "Search product name…",
+    searchClear: "Clear",
+    noResults: "No products match your search.",
+    itemCount: (count) => (count === 1 ? "1 product" : `${count} products`),
+    viewFamily: "Explore family",
+    viewIndustry: "Explore industry",
+  },
+  productDetail: {
+    titleSuffix: "Valence Chem",
+    applicationLabel: "Typical application",
+    gradeLabel: "Approved grade",
+    manufacturerLabel: "Manufacturer",
+    originLabel: "Country of origin",
+    packagingLabel: "Packaging",
+    availabilityLabel: "Availability",
+    specsHeading: "Verified properties",
+    specsColumns: {
+      property: "Property",
+      value: "Value",
+      unit: "Unit",
+      method: "Test method",
+    },
+    docsHeading: "Documents",
+    industriesHeading: "Industries",
+    regulatoryNoteHeading: "Commercial & regulatory note",
+    regulatoryNote:
+      "Specific product grade, technical suitability, packaging, minimum order quantity, price, lead time, SDS/TDS, REACH/CLP status and availability for the European market are subject to confirmation before quotation or supply. Final product selection should be based on the customer's process conditions and technical requirements.",
+    requestQuote: "Request a quote",
+    discussApplication: "Discuss this application",
+    backToFamily: "Back to family",
+    notFoundHeading: "Product not found",
+  },
+  industries: {
+    title: "Industries — Valence Chem",
+    description:
+      "Find specialty chemicals by industrial sector across refining, fuels, coatings, polymers, lubricants and chemical synthesis.",
+    heading: "Industries",
+    intro:
+      "Select an industry to view relevant product records and typical technical questions to share when enquiring.",
+    discussCta: "Discuss this application",
+    productsHeading: "Related products",
+    categoryHeader: "Product",
+    applicationHeader: "Typical application",
+  },
+  manufacturing: {
+    title: "Our plans for Poland — Valence Chem",
+    description:
+      "We plan to develop manufacturing capabilities in Poland. Verified site and production details will be published as the project progresses.",
+    heading: "Our plans for Poland",
+    body: "We plan to develop manufacturing capabilities in Poland. As the project progresses, we will publish details of the production site, the product families it will handle and the stages of production carried out there.",
+    factsHeading: "Production details",
+    fields: {
+      siteOperator: "Site operator",
+      location: "Location",
+      productionStatus: "Production status",
+      process: "Process stages",
+      synthesis: "Synthesis",
+      blending: "Blending",
+      repacking: "Repacking",
+      capacity: "Capacity",
+      capacityAsOf: "as of",
+      qualityChecks: "Quality checks",
+      packaging: "Packaging",
+      certificates: "Certificates",
+      sourcingNote: "Sourcing note",
+    },
+    externalHeading: "External manufacturer",
+    externalDisclaimer:
+      "Identified separately from Valence Chem.",
+    externalFields: {
+      name: "Manufacturer",
+      location: "Location",
+      role: "Role",
+      note: "Notes",
+    },
+    docsLinkHeading: "Quality & Documents",
+    docsLinkBody:
+      "Review how technical and safety documentation is confirmed for each enquiry, or request TDS/SDS files directly.",
+    docsLinkCta: "Go to Quality & Documents",
+  },
+  qualityDocs: {
+    title: "Quality & Documents — Valence Chem",
+    description:
+      "Technical data sheets (TDS), safety data sheets (SDS) and batch-specific documentation enquiries for Valence Chem.",
+    heading: "Quality & Documents",
+    qualityHeading: "Product quality and documentation",
+    qualityBody:
+      "Tell us which specification your process requires. For each enquiry, we will confirm the proposed grade, its manufacturing origin and which technical and safety documents are available for review. If you need batch-specific results, please include that in your request.",
+    listHeading: "Available documents",
+    requestDocsCta: "Request documents",
+    revisionLabel: "Rev.",
+    dateLabel: "Date",
+    languageNames: { pl: "Polish (PL)", en: "English (EN)" },
+    downloadLabel: "Open PDF",
+    backToManufacturing: "Back to Manufacturing",
+  },
+  contact: {
+    title: "Contact & Request a quote — Valence Chem",
+    description:
+      "Send your application, target specification, approximate volume and delivery location to discuss a production requirement.",
+    heading: "Discuss a production requirement",
+    body: "Are you qualifying a new supplier or planning a production trial? Send us your application, target specification, approximate annual volume and delivery location. Our team will review your requirements and confirm the next step.",
+    detailsHeading: "Direct contact",
+  },
+  form: {
+    selectedProductLabel: "Selected product",
+    selectedFamilyLabel: "Selected product family",
+    companyLabel: "Company",
+    contactNameLabel: "Contact name",
+    emailLabel: "Business email",
+    applicationLabel: "Application or product",
+    applicationPlaceholder:
+      "Describe the process, target specification or product requirement…",
+    quantityLabel: "Quantity",
+    unitLabel: "Unit",
+    units: {
+      kg: "kg",
+      t: "t",
+      L: "L",
+      m3: "m³",
+      other: "Other",
+    },
+    deliveryCountryLabel: "Delivery country",
+    targetDateLabel: "Target date",
+    documentsLegend: "Documents requested (optional)",
+    docOptions: {
+      tds: "TDS (Technical Data Sheet)",
+      sds: "SDS (Safety Data Sheet)",
+      batch: "Batch-specific results",
+    },
+    optionalHint: "Optional",
+    consentPrefix: "I consent to PG GROUP Sp. z o.o. processing the submitted data to respond to this enquiry, as described in the",
+    consentLink: "privacy notice",
+    submit: "Send enquiry",
+    submitting: "Sending…",
+    honeypotLabel: "Website",
+    successTitle: "Enquiry sent",
+    successBody:
+      "Thank you. Your enquiry has been submitted successfully. Our team will review your requirement and confirm the next step.",
+    sendAnother: "Send another enquiry",
+    errorTitle: "Enquiry could not be sent",
+    errorBody:
+      "We could not submit your enquiry right now. Please try again or email us directly at",
+    configErrorDev:
+      "[QuoteForm] VITE_FORM_ENDPOINT is not configured. Copy .env.example to .env and set your form service URL.",
+    validation: {
+      company: "Please enter your company name.",
+      contactName: "Please enter a contact name.",
+      emailRequired: "Please enter your business email.",
+      emailInvalid: "Please enter a valid email address.",
+      application: "Please describe the application or product.",
+      consent: "Please confirm consent to process this enquiry.",
+    },
+    requiredNote: "Required field",
+  },
+  privacy: {
+    title: "Privacy notice — Valence Chem",
+    description:
+      "How PG GROUP Sp. z o.o. processes personal data submitted through the Valence Chem website enquiry form.",
+    heading: "Privacy notice",
+    draftNotice: "Draft notice — pending owner and legal review before launch.",
+    sections: [
+      {
+        heading: "1. Data controller",
+        body: "The controller of personal data submitted through this website is PG GROUP Sp. z o.o. (Valence Chem), Taneczna 34, 08-404 Gorzno, Poland (KRS: 0001176314, NIP: 8262228642, REGON: 541908663).",
+      },
+      {
+        heading: "2. Data collected",
+        body: "When you submit the enquiry form, we process the information you provide: company name, contact name, business email address, application or product details, optional volume, unit, delivery country, target date, document request selections, selected language, and the page URL from which the enquiry was sent.",
+      },
+      {
+        heading: "3. Purpose and legal basis",
+        body: "Your data is processed solely to review and respond to your technical or commercial enquiry and to take steps prior to entering into a potential supply agreement (Article 6(1)(b) and Article 6(1)(f) GDPR, and Article 6(1)(a) where consent is requested).",
+      },
+      {
+        heading: "4. Retention and recipients",
+        body: "Enquiry data is processed using the configured form-delivery service solely to route the message to our sales inbox and is retained only for as long as needed to handle the enquiry and comply with applicable legal obligations.",
+      },
+      {
+        heading: "5. Your rights under GDPR",
+        body: "You have the right to request access to, rectification or erasure of your personal data, restriction of processing, data portability, to object to processing, to withdraw consent at any time, and to lodge a complaint with a supervisory authority (in Poland: Prezes Urzędu Ochrony Danych Osobowych).",
+      },
+      {
+        heading: "6. Contact regarding personal data",
+        body: "For any questions or requests concerning your personal data, contact us at pggroup.international@yahoo.com.",
+      },
+    ],
+  },
+  notFound: {
+    title: "Page not found — Valence Chem",
+    heading: "Page not found",
+    body: "The page you requested does not exist or has been moved.",
+    homeCta: "Go to home",
+    productsCta: "Browse products",
+  },
+  footer: {
+    tagline:
+      "Specialty chemicals business of PG GROUP Sp. z o.o. in Poland, serving European industry.",
+    navHeading: "Navigation",
+    contactHeading: "Company",
+    rights: (year) => `© ${year} PG GROUP Sp. z o.o. / Valence Chem`,
+  },
+};
