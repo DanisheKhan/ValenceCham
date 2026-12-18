@@ -134,7 +134,7 @@ export function ProductDetail() {
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="rounded-2xl border border-border bg-white p-6">
+            <div className="vc-card-interactive rounded-2xl p-6">
               <Button to={ctaHref} variant="primary" size="lg" className="w-full">
                 {ctaLabel}
               </Button>
@@ -149,7 +149,7 @@ export function ProductDetail() {
                       <li key={industry.slug}>
                         <Link
                           to={localePath(lang, `/industries/${industry.slug}`)}
-                          className="inline-flex rounded-lg bg-green-100 px-3 py-1.5 text-xs font-medium text-green-900 transition-colors hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                          className="inline-flex rounded-lg bg-green-100 px-3 py-1.5 text-xs font-medium text-green-900 transition-[background-color,color,transform] duration-300 hover:-translate-y-px hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                         >
                           {getLocalized(industry.name, lang)}
                         </Link>
@@ -158,6 +158,34 @@ export function ProductDetail() {
                   </ul>
                 </div>
               )}
+
+              {/* Minimal visual bond path: Family -> Product -> Industries */}
+              <div className="mt-6 border-t border-border pt-5">
+                <p className="text-[0.6875rem] font-semibold tracking-[0.1em] text-brand-muted uppercase">
+                  {lang === "pl" ? "Struktura powiązań" : "Portfolio path"}
+                </p>
+                <ol className="mt-3 space-y-2 border-l-2 border-mint pl-3.5 text-xs">
+                  <li>
+                    <Link
+                      to={localePath(lang, `/products/${family.slug}`)}
+                      className="font-medium text-brand-muted hover:text-green-700"
+                    >
+                      {familyName}
+                    </Link>
+                  </li>
+                  <li className="font-semibold text-green-900">{productName}</li>
+                  <li className="tabular-nums text-green-700">
+                    {relatedIndustries.length}{" "}
+                    {lang === "pl"
+                      ? relatedIndustries.length === 1
+                        ? "branża"
+                        : "branże"
+                      : relatedIndustries.length === 1
+                        ? "industry"
+                        : "industries"}
+                  </li>
+                </ol>
+              </div>
             </div>
           </aside>
         </div>

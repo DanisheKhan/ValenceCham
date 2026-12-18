@@ -233,7 +233,7 @@ export function Home() {
               {copy.home.industriesHeading}
             </h2>
             <Link
-              to={localePath(lang, "/industries")}
+              to={localePath(lang, "/products?view=industry")}
               className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 transition-colors duration-300 hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
             >
               {copy.home.viewAllIndustries}
@@ -278,7 +278,7 @@ export function Home() {
               </p>
             </div>
             <Button
-              to={localePath(lang, "/manufacturing")}
+              to={localePath(lang, "/company#manufacturing")}
               variant="secondary"
               size="md"
               className="w-fit shrink-0 rounded-full px-6"

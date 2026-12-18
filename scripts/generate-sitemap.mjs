@@ -16,10 +16,7 @@ const staticRoutes = [
   ...products
     .filter((product) => product.status !== "draft")
     .map((product) => `/products/${product.family}/${product.slug}`),
-  "/industries",
   ...industries.map((industry) => `/industries/${industry.slug}`),
-  "/manufacturing",
-  "/manufacturing/quality-documents",
   "/contact",
   "/privacy",
 ];

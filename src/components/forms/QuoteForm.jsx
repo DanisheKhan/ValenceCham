@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Check } from "lucide-react";
 import { company } from "@/data/company";
 import { getFamilyBySlug, getProductBySlug } from "@/lib/catalog";
 import { getLocalized } from "@/lib/visibility";
@@ -12,8 +12,10 @@ import { cn } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const inputBaseClass =
-  "mt-1.5 block w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-green-900 placeholder:text-brand-muted/75 transition-[border-color,box-shadow] duration-200 focus:border-green-700 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-green-700 aria-[invalid=true]:border-[#B42318]";
+const labelClass = "block text-xs font-medium text-green-900";
+
+const inputClass =
+  "mt-1.5 block h-10 w-full rounded-lg border border-border bg-[#F8FCFA] px-3 text-sm text-green-900 placeholder:text-brand-muted/70 transition-[border-color,background-color,box-shadow] duration-200 hover:border-green-700/35 focus:border-green-700 focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700/15 aria-[invalid=true]:border-[#B42318] aria-[invalid=true]:bg-[#FEF3F2]/40";
 
 function FieldError({ id, message }) {
   const prefersReduced = useReducedMotion();
@@ -23,11 +25,11 @@ function FieldError({ id, message }) {
       {message && (
         <motion.p
           id={id}
-          initial={prefersReduced ? false : { opacity: 0, y: -4 }}
+          initial={prefersReduced ? false : { opacity: 0, y: -3 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-1.5 text-xs font-medium text-[#B42318]"
+          exit={prefersReduced ? undefined : { opacity: 0, y: -3 }}
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-1 text-xs font-medium text-[#B42318]"
         >
           {message}
         </motion.p>
@@ -226,6 +228,16 @@ export function QuoteForm({ compact = false }) {
     setStatus("idle");
   }
 
+  const docChips = [
+    { key: "docsTds", short: "TDS", label: copy.form.docOptions.tds },
+    { key: "docsSds", short: "SDS", label: copy.form.docOptions.sds },
+    {
+      key: "docsBatch",
+      short: lang === "pl" ? "Wyniki dla partii" : "Batch-specific results",
+      label: copy.form.docOptions.batch,
+    },
+  ];
+
   return (
     <AnimatePresence mode="wait" initial={false}>
       {status === "success" ? (
@@ -233,11 +245,11 @@ export function QuoteForm({ compact = false }) {
           key="quote-success"
           role="status"
           aria-live="polite"
-          initial={prefersReduced ? false : { opacity: 0, y: 8, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
           exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-2xl border border-mint bg-green-50 p-6 sm:p-8"
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="rounded-xl border border-mint bg-green-50 p-6 sm:p-8"
         >
           <div className="flex items-start gap-3">
             <CheckCircle2
@@ -255,7 +267,7 @@ export function QuoteForm({ compact = false }) {
                 type="button"
                 variant="secondary"
                 size="sm"
-                className="mt-5"
+                className="mt-5 rounded-lg"
                 onClick={resetForm}
               >
                 {copy.form.sendAnother}
@@ -271,15 +283,15 @@ export function QuoteForm({ compact = false }) {
           initial={prefersReduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={prefersReduced ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="space-y-5"
+          transition={{ duration: 0.25 }}
+          className="space-y-4"
         >
-          {/* Prefilled context (read-only) */}
+          {/* Prefilled product / family context (read-only) */}
           {(productName || familyName) && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm sm:grid-cols-2">
+            <div className="flex flex-wrap gap-x-8 gap-y-2 rounded-lg border border-border bg-green-50/70 px-4 py-3 text-sm">
               {familyName && (
                 <div>
-                  <span className="block text-[0.7rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
+                  <span className="block text-[0.6875rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
                     {copy.form.selectedFamilyLabel}
                   </span>
                   <span className="mt-0.5 block font-medium text-green-900">
@@ -289,7 +301,7 @@ export function QuoteForm({ compact = false }) {
               )}
               {productName && (
                 <div>
-                  <span className="block text-[0.7rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
+                  <span className="block text-[0.6875rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
                     {copy.form.selectedProductLabel}
                   </span>
                   <span className="mt-0.5 block font-medium text-green-900">
@@ -317,17 +329,12 @@ export function QuoteForm({ compact = false }) {
             />
           </div>
 
-          {/* Required row 1: Company + Contact name */}
+          {/* Row 1: Company | Contact name */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor={`${idPrefix}-company`}
-                className="block text-sm font-medium text-green-900"
-              >
+              <label htmlFor={`${idPrefix}-company`} className={labelClass}>
                 {copy.form.companyLabel}{" "}
-                <span className="text-green-700" aria-hidden="true">
-                  *
-                </span>
+                <span className="text-green-700" aria-hidden="true">*</span>
               </label>
               <input
                 id={`${idPrefix}-company`}
@@ -339,26 +346,16 @@ export function QuoteForm({ compact = false }) {
                 value={values.company}
                 onChange={handleChange("company")}
                 aria-invalid={Boolean(errors.company)}
-                aria-describedby={
-                  errors.company ? `${idPrefix}-company-error` : undefined
-                }
-                className={inputBaseClass}
+                aria-describedby={errors.company ? `${idPrefix}-company-error` : undefined}
+                className={inputClass}
               />
-              <FieldError
-                id={`${idPrefix}-company-error`}
-                message={errors.company}
-              />
+              <FieldError id={`${idPrefix}-company-error`} message={errors.company} />
             </div>
 
             <div>
-              <label
-                htmlFor={`${idPrefix}-contactName`}
-                className="block text-sm font-medium text-green-900"
-              >
+              <label htmlFor={`${idPrefix}-contactName`} className={labelClass}>
                 {copy.form.contactNameLabel}{" "}
-                <span className="text-green-700" aria-hidden="true">
-                  *
-                </span>
+                <span className="text-green-700" aria-hidden="true">*</span>
               </label>
               <input
                 id={`${idPrefix}-contactName`}
@@ -371,11 +368,9 @@ export function QuoteForm({ compact = false }) {
                 onChange={handleChange("contactName")}
                 aria-invalid={Boolean(errors.contactName)}
                 aria-describedby={
-                  errors.contactName
-                    ? `${idPrefix}-contactName-error`
-                    : undefined
+                  errors.contactName ? `${idPrefix}-contactName-error` : undefined
                 }
-                className={inputBaseClass}
+                className={inputClass}
               />
               <FieldError
                 id={`${idPrefix}-contactName-error`}
@@ -384,43 +379,51 @@ export function QuoteForm({ compact = false }) {
             </div>
           </div>
 
-          {/* Required: Business email */}
-          <div>
-            <label
-              htmlFor={`${idPrefix}-email`}
-              className="block text-sm font-medium text-green-900"
-            >
-              {copy.form.emailLabel}{" "}
-              <span className="text-green-700" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <input
-              id={`${idPrefix}-email`}
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder={copy.form.emailPlaceholder}
-              value={values.email}
-              onChange={handleChange("email")}
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? `${idPrefix}-email-error` : undefined}
-              className={inputBaseClass}
-            />
-            <FieldError id={`${idPrefix}-email-error`} message={errors.email} />
+          {/* Row 2: Business email | Delivery country */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`${idPrefix}-email`} className={labelClass}>
+                {copy.form.emailLabel}{" "}
+                <span className="text-green-700" aria-hidden="true">*</span>
+              </label>
+              <input
+                id={`${idPrefix}-email`}
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder={copy.form.emailPlaceholder}
+                value={values.email}
+                onChange={handleChange("email")}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? `${idPrefix}-email-error` : undefined}
+                className={inputClass}
+              />
+              <FieldError id={`${idPrefix}-email-error`} message={errors.email} />
+            </div>
+
+            <div>
+              <label htmlFor={`${idPrefix}-deliveryCountry`} className={labelClass}>
+                {copy.form.deliveryCountryLabel}
+              </label>
+              <input
+                id={`${idPrefix}-deliveryCountry`}
+                name="deliveryCountry"
+                type="text"
+                autoComplete="country-name"
+                placeholder={copy.form.deliveryCountryPlaceholder}
+                value={values.deliveryCountry}
+                onChange={handleChange("deliveryCountry")}
+                className={inputClass}
+              />
+            </div>
           </div>
 
-          {/* Required: Application or product */}
+          {/* Row 3: Application or product */}
           <div>
-            <label
-              htmlFor={`${idPrefix}-application`}
-              className="block text-sm font-medium text-green-900"
-            >
+            <label htmlFor={`${idPrefix}-application`} className={labelClass}>
               {copy.form.applicationLabel}{" "}
-              <span className="text-green-700" aria-hidden="true">
-                *
-              </span>
+              <span className="text-green-700" aria-hidden="true">*</span>
             </label>
             <textarea
               id={`${idPrefix}-application`}
@@ -434,7 +437,7 @@ export function QuoteForm({ compact = false }) {
               aria-describedby={
                 errors.application ? `${idPrefix}-application-error` : undefined
               }
-              className={cn(inputBaseClass, "resize-y")}
+              className={cn(inputClass, "h-auto resize-y py-2.5")}
             />
             <FieldError
               id={`${idPrefix}-application-error`}
@@ -442,27 +445,13 @@ export function QuoteForm({ compact = false }) {
             />
           </div>
 
-          {/* Optional volume + unit + delivery + date */}
-          <div
-            className={cn(
-              "grid grid-cols-1 gap-4",
-              compact ? "sm:grid-cols-2" : "sm:grid-cols-3",
-            )}
-          >
-            <div
-              className={
-                compact
-                  ? "grid grid-cols-5 gap-3 sm:col-span-2"
-                  : "grid grid-cols-5 gap-2 sm:col-span-1"
-              }
-            >
-              <div className="col-span-3">
-                <label
-                  htmlFor={`${idPrefix}-quantity`}
-                  className="block text-sm font-medium text-green-900"
-                >
-                  {copy.form.quantityLabel}
-                </label>
+          {/* Row 4: Joined Quantity + Unit | Target date */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`${idPrefix}-quantity`} className={labelClass}>
+                {copy.form.quantityLabel}
+              </label>
+              <div className="mt-1.5 flex h-10 overflow-hidden rounded-lg border border-border bg-[#F8FCFA] transition-[border-color,background-color,box-shadow] duration-200 hover:border-green-700/35 focus-within:border-green-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-green-700/15">
                 <input
                   id={`${idPrefix}-quantity`}
                   name="quantity"
@@ -473,14 +462,10 @@ export function QuoteForm({ compact = false }) {
                   placeholder={copy.form.quantityPlaceholder}
                   value={values.quantity}
                   onChange={handleChange("quantity")}
-                  className={cn(inputBaseClass, "tabular-nums")}
+                  className="w-full min-w-0 bg-transparent px-3 text-sm tabular-nums text-green-900 placeholder:text-brand-muted/70 focus:outline-none"
                 />
-              </div>
-              <div className="col-span-2">
-                <label
-                  htmlFor={`${idPrefix}-unit`}
-                  className="block text-sm font-medium text-green-900"
-                >
+                <span aria-hidden="true" className="my-2 w-px bg-border" />
+                <label htmlFor={`${idPrefix}-unit`} className="sr-only">
                   {copy.form.unitLabel}
                 </label>
                 <select
@@ -488,7 +473,7 @@ export function QuoteForm({ compact = false }) {
                   name="unit"
                   value={values.unit}
                   onChange={handleChange("unit")}
-                  className={inputBaseClass}
+                  className="w-20 shrink-0 cursor-pointer bg-transparent px-2 text-sm font-medium text-green-900 focus:outline-none"
                 >
                   <option value="kg">{copy.form.units.kg}</option>
                   <option value="t">{copy.form.units.t}</option>
@@ -500,29 +485,7 @@ export function QuoteForm({ compact = false }) {
             </div>
 
             <div>
-              <label
-                htmlFor={`${idPrefix}-deliveryCountry`}
-                className="block text-sm font-medium text-green-900"
-              >
-                {copy.form.deliveryCountryLabel}
-              </label>
-              <input
-                id={`${idPrefix}-deliveryCountry`}
-                name="deliveryCountry"
-                type="text"
-                autoComplete="country-name"
-                placeholder={copy.form.deliveryCountryPlaceholder}
-                value={values.deliveryCountry}
-                onChange={handleChange("deliveryCountry")}
-                className={inputBaseClass}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor={`${idPrefix}-targetDate`}
-                className="block text-sm font-medium text-green-900"
-              >
+              <label htmlFor={`${idPrefix}-targetDate`} className={labelClass}>
                 {copy.form.targetDateLabel}
               </label>
               <input
@@ -531,124 +494,126 @@ export function QuoteForm({ compact = false }) {
                 type="date"
                 value={values.targetDate}
                 onChange={handleChange("targetDate")}
-                className={cn(inputBaseClass, "tabular-nums")}
+                className={cn(inputClass, "tabular-nums")}
               />
             </div>
           </div>
 
-          {/* Document request checkboxes — clean borderless legend above subtle panel */}
-          <fieldset className="rounded-xl border border-border bg-green-50/40 p-4">
-            <legend className="sr-only">{copy.form.documentsLegend}</legend>
-            <p
-              aria-hidden="true"
-              className="text-sm font-medium text-green-900"
-            >
-              {copy.form.documentsLegend}
-            </p>
-            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {[
-                { key: "docsTds", label: copy.form.docOptions.tds },
-                { key: "docsSds", label: copy.form.docOptions.sds },
-                { key: "docsBatch", label: copy.form.docOptions.batch },
-              ].map((item) => (
-                <label
-                  key={item.key}
-                  className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs leading-snug font-medium text-green-900 transition-colors duration-300 hover:border-green-700/40 hover:bg-green-50"
-                >
-                  <input
-                    type="checkbox"
-                    checked={values[item.key]}
-                    onChange={handleChange(item.key)}
-                    className="mt-0.5 size-4 shrink-0 rounded border-border accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
-                  />
-                  <span>{item.label}</span>
-                </label>
-              ))}
+          {/* Row 5: Minimal single-row document toggles (zero nested boxes) */}
+          <fieldset className="pt-1">
+            <legend className={labelClass}>{copy.form.documentsLegend}</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {docChips.map((item) => {
+                const checked = values[item.key];
+                return (
+                  <label
+                    key={item.key}
+                    title={item.label}
+                    className={cn(
+                      "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-200 select-none focus-within:ring-2 focus-within:ring-green-700/20",
+                      checked
+                        ? "border-green-700/45 bg-green-100/80 text-green-900"
+                        : "border-border bg-white text-brand-muted hover:border-green-700/35 hover:text-green-900",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={handleChange(item.key)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "inline-flex size-3.5 items-center justify-center rounded border transition-colors",
+                        checked
+                          ? "border-green-700 bg-green-700 text-white"
+                          : "border-border bg-white",
+                      )}
+                    >
+                      {checked && <Check className="size-2.5" strokeWidth={3} />}
+                    </span>
+                    <span>{item.short}</span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
-          {/* GDPR Consent */}
-          <div>
-            <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-green-900">
-              <input
-                id={`${idPrefix}-consent`}
-                name="consent"
-                type="checkbox"
-                required
-                checked={values.consent}
-                onChange={handleChange("consent")}
-                aria-invalid={Boolean(errors.consent)}
-                aria-describedby={
-                  errors.consent ? `${idPrefix}-consent-error` : undefined
-                }
-                className="mt-1 size-4 shrink-0 rounded border-border accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
-              />
-              <span>
-                {copy.form.consentPrefix}{" "}
-                <Link
-                  to={localePath(lang, "/privacy")}
-                  className="font-medium text-green-700 underline underline-offset-4 hover:text-green-800"
-                >
-                  {copy.form.consentLink}
-                </Link>
-                .{" "}
-                <span className="text-green-700" aria-hidden="true">
-                  *
-                </span>
-              </span>
-            </label>
-            <FieldError
-              id={`${idPrefix}-consent-error`}
-              message={errors.consent}
-            />
-          </div>
-
-          {/* Live region for submission error */}
+          {/* Live error banner */}
           <div aria-live="polite">
             <AnimatePresence initial={false}>
               {status === "error" && (
                 <motion.div
                   key="error-banner"
                   role="alert"
-                  initial={prefersReduced ? false : { opacity: 0, y: -6 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-start gap-3 rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3 text-sm text-[#7A271A]"
+                  exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-start gap-2.5 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-xs leading-relaxed text-[#7A271A]"
                 >
                   <AlertCircle
                     className="mt-0.5 size-4 shrink-0 text-[#B42318]"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-semibold">{copy.form.errorTitle}</p>
-                    <p className="mt-1 leading-relaxed">
-                      {copy.form.errorBody}{" "}
-                      <a
-                        href={`mailto:${company.email}`}
-                        className="font-medium underline underline-offset-2"
-                      >
-                        {company.email}
-                      </a>
-                      .
-                    </p>
+                    <span className="font-semibold">{copy.form.errorTitle}: </span>
+                    {copy.form.errorBody}{" "}
+                    <a
+                      href={`mailto:${company.email}`}
+                      className="font-medium underline underline-offset-2"
+                    >
+                      {company.email}
+                    </a>
+                    .
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Aceternity StatefulButton (strictly reflects real HTTP status) */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <p className="text-xs text-brand-muted">
-              <span className="text-green-700">*</span> {copy.form.requiredNote}
-            </p>
+          {/* Hairline footer: GDPR consent left + StatefulButton right */}
+          <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-md">
+              <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-brand-muted">
+                <input
+                  id={`${idPrefix}-consent`}
+                  name="consent"
+                  type="checkbox"
+                  required
+                  checked={values.consent}
+                  onChange={handleChange("consent")}
+                  aria-invalid={Boolean(errors.consent)}
+                  aria-describedby={
+                    errors.consent ? `${idPrefix}-consent-error` : undefined
+                  }
+                  className="mt-0.5 size-3.5 shrink-0 rounded border-border accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                />
+                <span>
+                  {copy.form.consentPrefix}{" "}
+                  <Link
+                    to={localePath(lang, "/privacy")}
+                    className="font-medium text-green-700 underline underline-offset-2 hover:text-green-800"
+                  >
+                    {copy.form.consentLink}
+                  </Link>
+                  . <span className="text-green-700" aria-hidden="true">*</span>
+                </span>
+              </label>
+              <FieldError
+                id={`${idPrefix}-consent-error`}
+                message={errors.consent}
+              />
+            </div>
+
             <StatefulButton
               status={status}
               idleLabel={copy.form.submit}
               submittingLabel={copy.form.submitting}
               successLabel={copy.form.successTitle}
               errorLabel={copy.form.submit}
+              className="h-10 shrink-0 rounded-lg px-5 text-sm"
             />
           </div>
         </motion.form>

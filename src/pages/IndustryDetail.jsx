@@ -38,7 +38,7 @@ export function IndustryDetail() {
         subtitle={copy.products.itemCount(industryProducts.length)}
         breadcrumbs={[
           { label: copy.nav.home, to: localePath(lang), ariaLabel: copy.nav.breadcrumbLabel },
-          { label: copy.nav.industries, to: localePath(lang, "/industries") },
+          { label: copy.nav.industries, to: localePath(lang, "/products?view=industry") },
           { label: industryName },
         ]}
         actions={

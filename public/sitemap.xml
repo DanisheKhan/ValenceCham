@@ -650,18 +650,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/products/other-specialty-chemicals/pulp-paper-chemicals" />
   </url>
   <url>
-    <loc>https://valencechem.eu/pl/industries</loc>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/industries" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/industries" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/industries" />
-  </url>
-  <url>
-    <loc>https://valencechem.eu/en/industries</loc>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/industries" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/industries" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/industries" />
-  </url>
-  <url>
     <loc>https://valencechem.eu/pl/industries/fuel-blending-distribution</loc>
     <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/industries/fuel-blending-distribution" />
     <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/industries/fuel-blending-distribution" />
@@ -756,30 +744,6 @@
     <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/industries/chemical-synthesis" />
     <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/industries/chemical-synthesis" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/industries/chemical-synthesis" />
-  </url>
-  <url>
-    <loc>https://valencechem.eu/pl/manufacturing</loc>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/manufacturing" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/manufacturing" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/manufacturing" />
-  </url>
-  <url>
-    <loc>https://valencechem.eu/en/manufacturing</loc>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/manufacturing" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/manufacturing" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/manufacturing" />
-  </url>
-  <url>
-    <loc>https://valencechem.eu/pl/manufacturing/quality-documents</loc>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/manufacturing/quality-documents" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/manufacturing/quality-documents" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/manufacturing/quality-documents" />
-  </url>
-  <url>
-    <loc>https://valencechem.eu/en/manufacturing/quality-documents</loc>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://valencechem.eu/pl/manufacturing/quality-documents" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://valencechem.eu/en/manufacturing/quality-documents" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://valencechem.eu/pl/manufacturing/quality-documents" />
   </url>
   <url>
     <loc>https://valencechem.eu/pl/contact</loc>

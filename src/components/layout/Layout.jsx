@@ -10,14 +10,32 @@ function ScrollManager() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      const target = document.getElementById(hash.slice(1));
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      return undefined;
+    }
+
+    const targetId = hash.slice(1);
+    let attempts = 0;
+    let timerId = 0;
+
+    // Retry briefly so anchor links scroll accurately after lazy route chunks mount
+    const tryScroll = () => {
+      const target = document.getElementById(targetId);
       if (target) {
-        target.scrollIntoView();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      if (attempts < 12) {
+        attempts += 1;
+        timerId = window.setTimeout(tryScroll, 50);
+      }
+    };
+
+    tryScroll();
+    return () => {
+      if (timerId) window.clearTimeout(timerId);
+    };
   }, [pathname, hash]);
 
   return null;
@@ -47,8 +65,16 @@ export function Layout() {
         {copy.skipToContent}
       </a>
       <Header />
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <Suspense fallback={<div aria-hidden="true" className="min-h-[60vh] bg-white" />}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="min-h-[calc(100svh-4rem)] flex-1 outline-none"
+      >
+        <Suspense
+          fallback={
+            <div aria-hidden="true" className="min-h-[calc(100svh-4rem)] bg-white" />
+          }
+        >
           {prefersReduced ? (
             <Outlet />
           ) : (
@@ -58,7 +84,7 @@ export function Layout() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Outlet />
               </motion.div>

@@ -25,13 +25,43 @@ export function Contact() {
       <Section tone="white" spacing="tight">
         <div className="grid grid-cols-1 gap-10 pb-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <div className="rounded-2xl border border-border bg-green-50/45 p-6 sm:p-8">
+            <div className="rounded-2xl border border-border bg-white p-6 sm:p-8">
               <QuoteForm key={search} />
             </div>
           </div>
 
-          <aside className="lg:col-span-4">
-            <div className="rounded-2xl border border-border bg-white p-6">
+          <aside className="space-y-5 lg:col-span-4">
+            <div className="vc-card-interactive rounded-2xl p-6">
+              <h2 className="text-xs font-semibold tracking-[0.1em] text-green-700 uppercase">
+                {lang === "pl" ? "Co warto zawrzeć w zapytaniu" : "Helpful to include"}
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-sm text-green-900">
+                {(lang === "pl"
+                  ? [
+                      "Zastosowanie lub proces",
+                      "Docelowa specyfikacja",
+                      "Przybliżone roczne zapotrzebowanie",
+                      "Kraj lub miejsce dostawy",
+                    ]
+                  : [
+                      "Application or process",
+                      "Target specification",
+                      "Approximate annual volume",
+                      "Delivery location",
+                    ]
+                ).map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 shrink-0 rounded-full bg-green-700"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="vc-card-interactive rounded-2xl p-6">
               <h2 className="text-xs font-semibold tracking-[0.1em] text-green-700 uppercase">
                 {copy.contact.detailsHeading}
               </h2>

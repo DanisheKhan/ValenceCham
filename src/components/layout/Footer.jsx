@@ -11,13 +11,13 @@ export function Footer() {
 
   const navLinks = [
     { label: copy.nav.home, to: localePath(lang) },
-    { label: copy.nav.company, to: localePath(lang, "/company") },
     { label: copy.nav.products, to: localePath(lang, "/products") },
-    { label: copy.nav.industries, to: localePath(lang, "/industries") },
-    { label: copy.nav.manufacturing, to: localePath(lang, "/manufacturing") },
+    { label: copy.nav.industries, to: localePath(lang, "/products?view=industry") },
+    { label: copy.nav.company, to: localePath(lang, "/company") },
+    { label: copy.nav.manufacturing, to: localePath(lang, "/company#manufacturing") },
     {
       label: copy.nav.qualityDocuments,
-      to: localePath(lang, "/manufacturing/quality-documents"),
+      to: localePath(lang, "/company#quality-documents"),
     },
     { label: copy.nav.contact, to: localePath(lang, "/contact") },
   ];

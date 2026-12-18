@@ -61,18 +61,6 @@ export function ProductFamily() {
               <ProductRow key={product.slug} product={product} />
             ))}
           </ul>
-
-          <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-border pt-7">
-            <Button
-              to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
-              variant="primary"
-            >
-              {copy.productDetail.discussApplication}
-            </Button>
-            <Button to={localePath(lang, "/products")} variant="secondary">
-              {copy.home.viewAllProducts}
-            </Button>
-          </div>
         </div>
       </Section>
     </>

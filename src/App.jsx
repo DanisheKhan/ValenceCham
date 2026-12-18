@@ -6,7 +6,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Home } from "@/pages/Home";
 
-// Lazy-load secondary routes so initial landing bundle stays fast and lean
 const Company = lazy(() =>
   import("@/pages/Company").then((m) => ({ default: m.Company })),
 );
@@ -19,17 +18,8 @@ const ProductFamily = lazy(() =>
 const ProductDetail = lazy(() =>
   import("@/pages/ProductDetail").then((m) => ({ default: m.ProductDetail })),
 );
-const Industries = lazy(() =>
-  import("@/pages/Industries").then((m) => ({ default: m.Industries })),
-);
 const IndustryDetail = lazy(() =>
   import("@/pages/IndustryDetail").then((m) => ({ default: m.IndustryDetail })),
-);
-const Manufacturing = lazy(() =>
-  import("@/pages/Manufacturing").then((m) => ({ default: m.Manufacturing })),
-);
-const QualityDocuments = lazy(() =>
-  import("@/pages/QualityDocuments").then((m) => ({ default: m.QualityDocuments })),
 );
 const Contact = lazy(() =>
   import("@/pages/Contact").then((m) => ({ default: m.Contact })),
@@ -42,7 +32,19 @@ const NotFound = lazy(() =>
 );
 
 function RouteFallback() {
-  return <div aria-hidden="true" className="min-h-[60vh] bg-white" />;
+  return <div aria-hidden="true" className="min-h-[calc(100svh-4rem)] bg-white" />;
+}
+
+function IndustriesRedirect() {
+  const { lang } = useParams();
+  const safeLang = isValidLang(lang) ? lang : DEFAULT_LANG;
+  return <Navigate to={`/${safeLang}/products?view=industry`} replace />;
+}
+
+function SectionRedirect({ hash }) {
+  const { lang } = useParams();
+  const safeLang = isValidLang(lang) ? lang : DEFAULT_LANG;
+  return <Navigate to={`/${safeLang}/company#${hash}`} replace />;
 }
 
 function LangBoundary() {
@@ -51,7 +53,7 @@ function LangBoundary() {
     return (
       <div className="flex min-h-screen flex-col bg-white text-green-900">
         <Header />
-        <main className="flex-1">
+        <main className="min-h-[calc(100svh-4rem)] flex-1">
           <Suspense fallback={<RouteFallback />}>
             <NotFound />
           </Suspense>
@@ -77,12 +79,16 @@ export default function App() {
             path="products/:familySlug/:productSlug"
             element={<ProductDetail />}
           />
-          <Route path="industries" element={<Industries />} />
+          <Route path="industries" element={<IndustriesRedirect />} />
           <Route path="industries/:industrySlug" element={<IndustryDetail />} />
-          <Route path="manufacturing" element={<Manufacturing />} />
+          {/* Consolidated into /company so thin stub pages never duplicate copy */}
+          <Route
+            path="manufacturing"
+            element={<SectionRedirect hash="manufacturing" />}
+          />
           <Route
             path="manufacturing/quality-documents"
-            element={<QualityDocuments />}
+            element={<SectionRedirect hash="quality-documents" />}
           />
           <Route path="contact" element={<Contact />} />
           <Route path="privacy" element={<Privacy />} />

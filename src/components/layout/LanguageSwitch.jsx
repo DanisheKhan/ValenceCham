@@ -1,18 +1,16 @@
+import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { SUPPORTED_LANGS, useLang, useSwitchLangHref, useTranslations } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-function LangOption({ code, active, className }) {
+function LangOption({ code, active }) {
   const href = useSwitchLangHref(code);
 
   if (active) {
     return (
       <span
         aria-current="true"
-        className={cn(
-          "inline-flex h-7 items-center rounded-full bg-green-100 px-2.5 text-[0.75rem] font-semibold text-green-900",
-          className,
-        )}
+        className="text-xs font-semibold tracking-[0.04em] text-green-900"
       >
         {code.toUpperCase()}
       </span>
@@ -24,10 +22,7 @@ function LangOption({ code, active, className }) {
       to={href}
       hrefLang={code}
       lang={code}
-      className={cn(
-        "inline-flex h-7 items-center rounded-full px-2.5 text-[0.75rem] font-medium text-brand-muted transition-colors duration-300 hover:bg-green-50 hover:text-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
-        className,
-      )}
+      className="text-xs font-medium tracking-[0.04em] text-brand-muted transition-colors hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
     >
       {code.toUpperCase()}
     </Link>
@@ -42,13 +37,17 @@ export function LanguageSwitch({ className }) {
     <div
       role="group"
       aria-label={copy.nav.languageSwitchLabel}
-      className={cn(
-        "inline-flex h-9 items-center gap-0.5 rounded-full border border-border bg-white p-1",
-        className,
-      )}
+      className={cn("inline-flex items-center gap-1.5", className)}
     >
-      {SUPPORTED_LANGS.map((code) => (
-        <LangOption key={code} code={code} active={lang === code} />
+      {SUPPORTED_LANGS.map((code, idx) => (
+        <Fragment key={code}>
+          {idx > 0 && (
+            <span aria-hidden="true" className="text-xs text-border">
+              /
+            </span>
+          )}
+          <LangOption code={code} active={lang === code} />
+        </Fragment>
       ))}
     </div>
   );
