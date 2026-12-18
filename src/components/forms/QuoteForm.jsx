@@ -335,6 +335,7 @@ export function QuoteForm({ compact = false }) {
                 type="text"
                 required
                 autoComplete="organization"
+                placeholder={copy.form.companyPlaceholder}
                 value={values.company}
                 onChange={handleChange("company")}
                 aria-invalid={Boolean(errors.company)}
@@ -365,6 +366,7 @@ export function QuoteForm({ compact = false }) {
                 type="text"
                 required
                 autoComplete="name"
+                placeholder={copy.form.contactNamePlaceholder}
                 value={values.contactName}
                 onChange={handleChange("contactName")}
                 aria-invalid={Boolean(errors.contactName)}
@@ -399,6 +401,7 @@ export function QuoteForm({ compact = false }) {
               type="email"
               required
               autoComplete="email"
+              placeholder={copy.form.emailPlaceholder}
               value={values.email}
               onChange={handleChange("email")}
               aria-invalid={Boolean(errors.email)}
@@ -467,6 +470,7 @@ export function QuoteForm({ compact = false }) {
                   min="0"
                   step="any"
                   inputMode="decimal"
+                  placeholder={copy.form.quantityPlaceholder}
                   value={values.quantity}
                   onChange={handleChange("quantity")}
                   className={cn(inputBaseClass, "tabular-nums")}
@@ -507,6 +511,7 @@ export function QuoteForm({ compact = false }) {
                 name="deliveryCountry"
                 type="text"
                 autoComplete="country-name"
+                placeholder={copy.form.deliveryCountryPlaceholder}
                 value={values.deliveryCountry}
                 onChange={handleChange("deliveryCountry")}
                 className={inputBaseClass}
@@ -531,12 +536,16 @@ export function QuoteForm({ compact = false }) {
             </div>
           </div>
 
-          {/* Document request checkboxes */}
-          <fieldset className="rounded-xl border border-border bg-white p-4">
-            <legend className="px-1 text-sm font-medium text-green-900">
+          {/* Document request checkboxes — clean borderless legend above subtle panel */}
+          <fieldset className="rounded-xl border border-border bg-green-50/40 p-4">
+            <legend className="sr-only">{copy.form.documentsLegend}</legend>
+            <p
+              aria-hidden="true"
+              className="text-sm font-medium text-green-900"
+            >
               {copy.form.documentsLegend}
-            </legend>
-            <div className="mt-2 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-6">
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {[
                 { key: "docsTds", label: copy.form.docOptions.tds },
                 { key: "docsSds", label: copy.form.docOptions.sds },
@@ -544,13 +553,13 @@ export function QuoteForm({ compact = false }) {
               ].map((item) => (
                 <label
                   key={item.key}
-                  className="inline-flex cursor-pointer items-center gap-2 text-sm text-green-900"
+                  className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-white px-3 py-2 text-xs leading-snug font-medium text-green-900 transition-colors duration-300 hover:border-green-700/40 hover:bg-green-50"
                 >
                   <input
                     type="checkbox"
                     checked={values[item.key]}
                     onChange={handleChange(item.key)}
-                    className="size-4 rounded border-border accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                    className="mt-0.5 size-4 shrink-0 rounded border-border accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                   />
                   <span>{item.label}</span>
                 </label>

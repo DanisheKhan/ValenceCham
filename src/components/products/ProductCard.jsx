@@ -11,7 +11,7 @@ export function ProductCard({ product, showFamily = false, familyName }) {
   return (
     <Link
       to={href}
-      className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-white p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-mint hover:shadow-[var(--shadow-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+      className="vc-card-interactive group flex h-full flex-col justify-between rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
     >
       <div>
         {showFamily && hasValue(familyName) && (
@@ -19,25 +19,28 @@ export function ProductCard({ product, showFamily = false, familyName }) {
             {familyName}
           </p>
         )}
-        <h3 className="text-[0.9375rem] font-semibold leading-snug text-green-900 transition-colors group-hover:text-green-700">
+        <h3 className="text-[0.9375rem] font-semibold leading-snug text-green-900 transition-colors duration-200 group-hover:text-green-700">
           {getLocalized(product.name, lang)}
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-brand-muted">
           {getLocalized(product.application, lang)}
         </p>
       </div>
-      <div className="mt-4 flex justify-end">
-        <ArrowRight
-          className="size-4 text-brand-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-green-700"
+      <div className="mt-5 flex justify-end">
+        <span
           aria-hidden="true"
-        />
+          className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-green-50/70 text-green-700 transition-[background-color,border-color,color] duration-200 group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white"
+        >
+          <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-px" />
+        </span>
       </div>
     </Link>
   );
 }
 
 /**
- * Minimal hairline list row echoing the scannable PDF product tables.
+ * Minimal hairline list row echoing the scannable PDF product tables,
+ * enhanced with the unified left-accent hover rail and arrow nudge.
  */
 export function ProductRow({ product, subtitleMeta }) {
   const lang = useLang();
@@ -47,10 +50,10 @@ export function ProductRow({ product, subtitleMeta }) {
     <li className="border-b border-border last:border-b-0">
       <Link
         to={href}
-        className="group grid grid-cols-1 gap-1.5 py-4 transition-colors hover:bg-green-50/70 focus-visible:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700 md:grid-cols-12 md:items-baseline md:gap-6 md:px-3"
+        className="vc-row-interactive group grid grid-cols-1 gap-1.5 rounded-lg py-4 pl-3 pr-2 focus-visible:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700 md:grid-cols-12 md:items-baseline md:gap-6 md:px-4"
       >
         <div className="md:col-span-5">
-          <span className="text-[0.9375rem] font-semibold text-green-900 transition-colors group-hover:text-green-700">
+          <span className="text-[0.9375rem] font-semibold text-green-900 transition-colors duration-200 group-hover:text-green-700">
             {getLocalized(product.name, lang)}
           </span>
           {hasValue(subtitleMeta) && (
@@ -63,10 +66,12 @@ export function ProductRow({ product, subtitleMeta }) {
           {getLocalized(product.application, lang)}
         </div>
         <div className="hidden md:col-span-1 md:flex md:justify-end">
-          <ArrowRight
-            className="size-4 text-brand-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-green-700"
+          <span
             aria-hidden="true"
-          />
+            className="inline-flex size-7 items-center justify-center rounded-full text-brand-muted transition-[background-color,color,transform] duration-200 group-hover:translate-x-0.5 group-hover:bg-green-100 group-hover:text-green-700"
+          >
+            <ArrowRight className="size-4" />
+          </span>
         </div>
       </Link>
     </li>

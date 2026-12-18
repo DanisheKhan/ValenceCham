@@ -1,5 +1,4 @@
-import { Link, useParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { useParams } from "react-router-dom";
 import {
   getFamilyBySlug,
   getIndustryBySlug,
@@ -8,6 +7,7 @@ import {
 import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { SEO } from "@/components/seo/SEO";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { ProductRow } from "@/components/products/ProductCard";
@@ -32,49 +32,24 @@ export function IndustryDetail() {
         description={prompt}
       />
 
-      <Section tone="white" spacing="hero">
-        <nav aria-label={copy.nav.breadcrumbLabel} className="mb-8">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-brand-muted">
-            <li>
-              <Link to={localePath(lang)} className="hover:text-green-700">
-                {copy.nav.home}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li>
-              <Link
-                to={localePath(lang, "/industries")}
-                className="hover:text-green-700"
-              >
-                {copy.nav.industries}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li aria-current="page" className="font-medium text-green-900">
-              {industryName}
-            </li>
-          </ol>
-        </nav>
-
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-3xl">
-            <h1 className="text-3xl font-bold tracking-[-0.03em] text-green-900 sm:text-4xl">
-              {industryName}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-brand-muted">
-              {prompt}
-            </p>
-          </div>
-          <Button
-            to={localePath(lang, "/contact")}
-            variant="primary"
-            className="w-fit shrink-0"
-          >
+      <PageHeader
+        title={industryName}
+        description={prompt}
+        subtitle={copy.products.itemCount(industryProducts.length)}
+        breadcrumbs={[
+          { label: copy.nav.home, to: localePath(lang), ariaLabel: copy.nav.breadcrumbLabel },
+          { label: copy.nav.industries, to: localePath(lang, "/industries") },
+          { label: industryName },
+        ]}
+        actions={
+          <Button to={localePath(lang, "/contact")} variant="primary">
             {copy.industries.discussCta}
           </Button>
-        </div>
+        }
+      />
 
-        <div className="mt-12">
+      <Section tone="white" spacing="tight">
+        <div className="pb-8">
           <h2 className="mb-4 text-lg font-semibold text-green-900">
             {copy.industries.productsHeading}
           </h2>

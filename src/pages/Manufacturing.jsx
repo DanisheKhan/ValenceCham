@@ -3,11 +3,12 @@ import { manufacturing } from "@/data/manufacturing";
 import { getLocalized, hasItems, hasValue } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { SEO } from "@/components/seo/SEO";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { ImageSlot } from "@/components/ui/ImageSlot";
+import { MoleculeVisual } from "@/components/ui/MoleculeVisual";
 import { Reveal } from "@/components/ui/Reveal";
-import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 
 function ManufacturingFacts({ data }) {
   const lang = useLang();
@@ -97,7 +98,7 @@ function ManufacturingFacts({ data }) {
     : [];
 
   return (
-    <div className="mt-12 space-y-10">
+    <div className="space-y-10 pb-12">
       {(hasItems(baseRows) || hasProcess) && (
         <div>
           <h2 className="text-xl font-semibold text-green-900">
@@ -216,6 +217,7 @@ export function Manufacturing() {
   const copy = useTranslations();
 
   const hasImages = hasItems(manufacturing.images);
+  const facts = <ManufacturingFacts data={manufacturing} />;
 
   return (
     <>
@@ -224,28 +226,19 @@ export function Manufacturing() {
         description={copy.manufacturing.description}
       />
 
-      <Section tone="white" spacing="hero">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-[0.14em] text-green-700 uppercase">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-green-900 sm:text-4xl">
-            {copy.manufacturing.heading}
-          </h1>
-          {manufacturing.showPlans !== false && (
-            <TextGenerateEffect
-              words={copy.manufacturing.body}
-              staggerDelay={0.025}
-              className="mt-5 text-base leading-relaxed text-brand-muted sm:text-[1.0625rem]"
-            />
-          )}
-        </div>
+      <PageHeader
+        eyebrow={copy.eyebrow}
+        title={copy.manufacturing.heading}
+        description={
+          manufacturing.showPlans !== false ? copy.manufacturing.body : undefined
+        }
+      />
 
-        <ManufacturingFacts data={manufacturing} />
+      <Section tone="white" spacing="tight">
+        {facts}
 
-        {/* Plant images render ONLY when confirmed data entries exist */}
         {hasImages && (
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             {manufacturing.images.map((image, idx) => (
               <Reveal key={image.src ?? idx} delay={idx * 0.05}>
                 <ImageSlot
@@ -257,30 +250,29 @@ export function Manufacturing() {
             ))}
           </div>
         )}
-      </Section>
 
-      {/* Link to Quality & Documents */}
-      <Section tone="tint" bordered spacing="tight" ariaLabelledBy="mfg-docs-heading">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-2xl">
-            <h2
-              id="mfg-docs-heading"
-              className="text-xl font-semibold text-green-900"
-            >
+        <div className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-border bg-green-50/55 p-6 sm:p-8 md:grid-cols-12">
+          <div className="hidden md:col-span-3 md:flex md:justify-center">
+            <MoleculeVisual compact className="h-20 w-32" />
+          </div>
+          <div className="md:col-span-6">
+            <h2 className="text-xl font-semibold text-green-900">
               {copy.manufacturing.docsLinkHeading}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-brand-muted sm:text-base">
               {copy.manufacturing.docsLinkBody}
             </p>
           </div>
-          <Button
-            to={localePath(lang, "/manufacturing/quality-documents")}
-            variant="secondary"
-            className="w-fit shrink-0"
-          >
-            {copy.manufacturing.docsLinkCta}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
+          <div className="md:col-span-3 md:flex md:justify-end">
+            <Button
+              to={localePath(lang, "/manufacturing/quality-documents")}
+              variant="secondary"
+              className="w-fit shrink-0"
+            >
+              {copy.manufacturing.docsLinkCta}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
         </div>
       </Section>
     </>

@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { ChevronRight, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   getFamilyBySlug,
   getIndustryBySlug,
@@ -8,11 +8,11 @@ import {
 import { getLocalized, hasItems, hasValue } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { SEO } from "@/components/seo/SEO";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { ProductSpecs } from "@/components/products/ProductSpecs";
 import { DocsList } from "@/components/products/DocsList";
-import { GlowingEffect } from "@/components/ui/glowing-effect";
 import { NotFound } from "./NotFound";
 
 export function ProductDetail() {
@@ -70,52 +70,22 @@ export function ProductDetail() {
         description={application}
       />
 
-      <Section tone="white" spacing="hero">
-        <nav aria-label={copy.nav.breadcrumbLabel} className="mb-8">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-brand-muted">
-            <li>
-              <Link to={localePath(lang)} className="hover:text-green-700">
-                {copy.nav.home}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li>
-              <Link
-                to={localePath(lang, "/products")}
-                className="hover:text-green-700"
-              >
-                {copy.nav.products}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li>
-              <Link
-                to={localePath(lang, `/products/${family.slug}`)}
-                className="hover:text-green-700"
-              >
-                {familyName}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li aria-current="page" className="font-medium text-green-900">
-              {productName}
-            </li>
-          </ol>
-        </nav>
+      <PageHeader
+        eyebrow={familyName}
+        title={productName}
+        breadcrumbs={[
+          { label: copy.nav.home, to: localePath(lang), ariaLabel: copy.nav.breadcrumbLabel },
+          { label: copy.nav.products, to: localePath(lang, "/products") },
+          { label: familyName, to: localePath(lang, `/products/${family.slug}`) },
+          { label: productName },
+        ]}
+      />
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          {/* Primary product content */}
+      <Section tone="white" spacing="tight">
+        <div className="grid grid-cols-1 gap-12 pb-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="text-xs font-semibold tracking-[0.12em] text-green-700 uppercase">
-              {familyName}
-            </p>
-            <h1 className="mt-2.5 text-3xl font-bold tracking-[-0.03em] text-green-900 sm:text-4xl">
-              {productName}
-            </h1>
-
-            {/* Only non-empty fields render */}
             {hasItems(metaFields) && (
-              <dl className="mt-8 divide-y divide-border border-y border-border">
+              <dl className="divide-y divide-border border-b border-border">
                 {metaFields.map((field) => (
                   <div
                     key={field.label}
@@ -143,7 +113,6 @@ export function ProductDetail() {
               </div>
             )}
 
-            {/* Always-visible commercial & regulatory note (full 2 sentences from Offer PDF) */}
             <aside className="mt-10 rounded-2xl border border-border bg-green-50 p-5 sm:p-6">
               <h2 className="text-xs font-semibold tracking-[0.08em] text-green-700 uppercase">
                 {copy.productDetail.regulatoryNoteHeading}
@@ -164,11 +133,8 @@ export function ProductDetail() {
             </div>
           </div>
 
-          {/* Right sidebar: action + linked industries */}
-          <aside className="space-y-6 lg:col-span-4">
-            <div className="relative rounded-2xl">
-              <GlowingEffect spread={36} proximity={64} borderWidth={1.5} />
-              <div className="relative z-10 rounded-2xl border border-border bg-white p-6">
+          <aside className="lg:col-span-4">
+            <div className="rounded-2xl border border-border bg-white p-6">
               <Button to={ctaHref} variant="primary" size="lg" className="w-full">
                 {ctaLabel}
               </Button>
@@ -192,7 +158,6 @@ export function ProductDetail() {
                   </ul>
                 </div>
               )}
-              </div>
             </div>
           </aside>
         </div>

@@ -10,7 +10,7 @@ function LangOption({ code, active, className }) {
       <span
         aria-current="true"
         className={cn(
-          "rounded-md bg-green-100 px-2 py-1 text-xs font-semibold text-green-900",
+          "inline-flex h-7 items-center rounded-full bg-green-100 px-2.5 text-[0.75rem] font-semibold text-green-900",
           className,
         )}
       >
@@ -25,7 +25,7 @@ function LangOption({ code, active, className }) {
       hrefLang={code}
       lang={code}
       className={cn(
-        "rounded-md px-2 py-1 text-xs font-medium text-brand-muted transition-colors hover:bg-green-50 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
+        "inline-flex h-7 items-center rounded-full px-2.5 text-[0.75rem] font-medium text-brand-muted transition-colors duration-300 hover:bg-green-50 hover:text-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
         className,
       )}
     >
@@ -43,7 +43,7 @@ export function LanguageSwitch({ className }) {
       role="group"
       aria-label={copy.nav.languageSwitchLabel}
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-lg border border-border bg-white p-0.5",
+        "inline-flex h-9 items-center gap-0.5 rounded-full border border-border bg-white p-1",
         className,
       )}
     >

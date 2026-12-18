@@ -12,9 +12,8 @@ import {
 import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { SEO } from "@/components/seo/SEO";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
-import { TracingBeam } from "@/components/ui/tracing-beam";
 import { ProductRow } from "@/components/products/ProductCard";
 
 export function Products() {
@@ -74,26 +73,16 @@ export function Products() {
     <>
       <SEO title={copy.products.title} description={copy.products.description} />
 
-      <Section tone="white" spacing="hero">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-[0.14em] text-green-700 uppercase">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-green-900 sm:text-4xl">
-            {copy.products.heading}
-          </h1>
-          <p className="mt-3 text-sm font-medium text-green-700">
-            {copy.products.subtitle}
-          </p>
-          <TextGenerateEffect
-            words={copy.products.intro}
-            staggerDelay={0.025}
-            className="mt-4 text-base leading-relaxed text-brand-muted"
-          />
-        </div>
+      <PageHeader
+        eyebrow={copy.eyebrow}
+        title={copy.products.heading}
+        subtitle={copy.products.subtitle}
+        description={copy.products.intro}
+      />
 
+      <Section tone="white" spacing="tight">
         {/* Minimal view switch + client-side search */}
-        <div className="mt-10 flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div
             role="tablist"
             aria-label={copy.products.viewModeLabel}
@@ -131,7 +120,7 @@ export function Products() {
                       <motion.span
                         layoutId="vc-products-tab"
                         aria-hidden="true"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        transition={{ type: "spring", stiffness: 220, damping: 30 }}
                         className="absolute inset-0 rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(18,51,43,0.06)]"
                       />
                     ))}
@@ -170,68 +159,64 @@ export function Products() {
           </div>
         </div>
 
-        {/* Grouped minimal hairline rows inside Aceternity TracingBeam */}
-        <TracingBeam className="mt-12">
-          <div
-            id="products-catalog-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${view}`}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={view}
-                initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-14"
-              >
-                {groups.length === 0 ? (
-                  <p className="rounded-2xl border border-border bg-green-50 px-6 py-10 text-center text-sm text-brand-muted">
-                    {copy.products.noResults}
-                  </p>
-                ) : (
-                  groups.map((group) => (
-                    <section
-                      key={group.slug}
-                      aria-labelledby={`group-${group.slug}`}
-                    >
-                      <div className="flex flex-col gap-3 border-b border-green-700/20 pb-4 sm:flex-row sm:items-end sm:justify-between">
-                        <div className="max-w-2xl">
-                          <h2
-                            id={`group-${group.slug}`}
-                            className="text-xl font-semibold text-green-900 sm:text-2xl"
-                          >
-                            {group.title}
-                          </h2>
-                          <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
-                            {group.description}
-                          </p>
-                        </div>
-                        <Link
-                          to={group.link}
-                          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 transition-colors hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+        <div
+          id="products-catalog-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${view}`}
+          className="mt-10 pb-8"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={view}
+              initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-14"
+            >
+              {groups.length === 0 ? (
+                <p className="rounded-2xl border border-border bg-green-50 px-6 py-10 text-center text-sm text-brand-muted">
+                  {copy.products.noResults}
+                </p>
+              ) : (
+                groups.map((group) => (
+                  <section
+                    key={group.slug}
+                    aria-labelledby={`group-${group.slug}`}
+                    className="[content-visibility:auto] [contain-intrinsic-size:auto_320px]"
+                  >
+                    <div className="flex flex-col gap-3 border-b border-green-700/20 pb-4 sm:flex-row sm:items-end sm:justify-between">
+                      <div className="max-w-2xl">
+                        <h2
+                          id={`group-${group.slug}`}
+                          className="text-xl font-semibold tracking-[-0.02em] text-green-900 sm:text-2xl"
                         >
-                          {group.linkLabel}
-                          <ArrowRight className="size-4" aria-hidden="true" />
-                        </Link>
+                          {group.title}
+                        </h2>
                       </div>
+                      <Link
+                        to={group.link}
+                        className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 transition-colors hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                      >
+                        {group.linkLabel}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </div>
 
-                      <ul className="divide-y divide-border">
-                        {group.products.map((product) => (
-                          <ProductRow
-                            key={`${group.slug}-${product.slug}`}
-                            product={product}
-                          />
-                        ))}
-                      </ul>
-                    </section>
-                  ))
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </TracingBeam>
+                    <ul className="divide-y divide-border">
+                      {group.products.map((product) => (
+                        <ProductRow
+                          key={`${group.slug}-${product.slug}`}
+                          product={product}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                ))
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </Section>
     </>
   );

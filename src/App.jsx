@@ -1,20 +1,49 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { DEFAULT_LANG, isValidLang } from "@/i18n";
 import { Layout } from "@/components/layout/Layout";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Home } from "@/pages/Home";
-import { Company } from "@/pages/Company";
-import { Products } from "@/pages/Products";
-import { ProductFamily } from "@/pages/ProductFamily";
-import { ProductDetail } from "@/pages/ProductDetail";
-import { Industries } from "@/pages/Industries";
-import { IndustryDetail } from "@/pages/IndustryDetail";
-import { Manufacturing } from "@/pages/Manufacturing";
-import { QualityDocuments } from "@/pages/QualityDocuments";
-import { Contact } from "@/pages/Contact";
-import { Privacy } from "@/pages/Privacy";
-import { NotFound } from "@/pages/NotFound";
+
+// Lazy-load secondary routes so initial landing bundle stays fast and lean
+const Company = lazy(() =>
+  import("@/pages/Company").then((m) => ({ default: m.Company })),
+);
+const Products = lazy(() =>
+  import("@/pages/Products").then((m) => ({ default: m.Products })),
+);
+const ProductFamily = lazy(() =>
+  import("@/pages/ProductFamily").then((m) => ({ default: m.ProductFamily })),
+);
+const ProductDetail = lazy(() =>
+  import("@/pages/ProductDetail").then((m) => ({ default: m.ProductDetail })),
+);
+const Industries = lazy(() =>
+  import("@/pages/Industries").then((m) => ({ default: m.Industries })),
+);
+const IndustryDetail = lazy(() =>
+  import("@/pages/IndustryDetail").then((m) => ({ default: m.IndustryDetail })),
+);
+const Manufacturing = lazy(() =>
+  import("@/pages/Manufacturing").then((m) => ({ default: m.Manufacturing })),
+);
+const QualityDocuments = lazy(() =>
+  import("@/pages/QualityDocuments").then((m) => ({ default: m.QualityDocuments })),
+);
+const Contact = lazy(() =>
+  import("@/pages/Contact").then((m) => ({ default: m.Contact })),
+);
+const Privacy = lazy(() =>
+  import("@/pages/Privacy").then((m) => ({ default: m.Privacy })),
+);
+const NotFound = lazy(() =>
+  import("@/pages/NotFound").then((m) => ({ default: m.NotFound })),
+);
+
+function RouteFallback() {
+  return <div aria-hidden="true" className="min-h-[60vh] bg-white" />;
+}
 
 function LangBoundary() {
   const { lang } = useParams();
@@ -23,7 +52,9 @@ function LangBoundary() {
       <div className="flex min-h-screen flex-col bg-white text-green-900">
         <Header />
         <main className="flex-1">
-          <NotFound />
+          <Suspense fallback={<RouteFallback />}>
+            <NotFound />
+          </Suspense>
         </main>
         <Footer />
       </div>
@@ -34,29 +65,31 @@ function LangBoundary() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
-      <Route path="/:lang" element={<LangBoundary />}>
-        <Route index element={<Home />} />
-        <Route path="company" element={<Company />} />
-        <Route path="products" element={<Products />} />
-        <Route path="products/:familySlug" element={<ProductFamily />} />
-        <Route
-          path="products/:familySlug/:productSlug"
-          element={<ProductDetail />}
-        />
-        <Route path="industries" element={<Industries />} />
-        <Route path="industries/:industrySlug" element={<IndustryDetail />} />
-        <Route path="manufacturing" element={<Manufacturing />} />
-        <Route
-          path="manufacturing/quality-documents"
-          element={<QualityDocuments />}
-        />
-        <Route path="contact" element={<Contact />} />
-        <Route path="privacy" element={<Privacy />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-      <Route path="*" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
+        <Route path="/:lang" element={<LangBoundary />}>
+          <Route index element={<Home />} />
+          <Route path="company" element={<Company />} />
+          <Route path="products" element={<Products />} />
+          <Route path="products/:familySlug" element={<ProductFamily />} />
+          <Route
+            path="products/:familySlug/:productSlug"
+            element={<ProductDetail />}
+          />
+          <Route path="industries" element={<Industries />} />
+          <Route path="industries/:industrySlug" element={<IndustryDetail />} />
+          <Route path="manufacturing" element={<Manufacturing />} />
+          <Route
+            path="manufacturing/quality-documents"
+            element={<QualityDocuments />}
+          />
+          <Route path="contact" element={<Contact />} />
+          <Route path="privacy" element={<Privacy />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route path="*" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
+      </Routes>
+    </Suspense>
   );
 }

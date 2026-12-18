@@ -1,149 +1,76 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-
 /**
- * Minimal 4-node diamond molecule visual echoing the Website Developer Brief hero geometry.
- * Adds gentle spring cursor-parallax and ambient valence drift; disables automatically
- * under prefers-reduced-motion.
+ * Clean, zero-listener geometric 4-node diamond molecule emblem
+ * echoing the Website Developer Brief visual motif.
  */
-export function MoleculeVisual({ className = "" }) {
-  const prefersReduced = useReducedMotion();
-
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const parallaxX = useSpring(rawX, { stiffness: 120, damping: 22, mass: 0.6 });
-  const parallaxY = useSpring(rawY, { stiffness: 120, damping: 22, mass: 0.6 });
-
-  function handlePointerMove(event) {
-    if (prefersReduced) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const nx = (event.clientX - rect.left) / rect.width - 0.5;
-    const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    rawX.set(nx * 14);
-    rawY.set(ny * 10);
-  }
-
-  function handlePointerLeave() {
-    rawX.set(0);
-    rawY.set(0);
-  }
-
-  const nodePositions = [
-    { cx: 70, cy: 140, r: 11, fill: "#73E4BF", delay: 0 },
-    { cx: 190, cy: 64, r: 11, fill: "#0F6B4F", delay: 0.4 },
-    { cx: 310, cy: 140, r: 11, fill: "#73E4BF", delay: 0.8 },
-    { cx: 190, cy: 216, r: 11, fill: "#0F6B4F", delay: 1.2 },
-  ];
-
-  const driftTransition = (delay) =>
-    prefersReduced
-      ? undefined
-      : {
-          duration: 6,
-          repeat: Infinity,
-          repeatType: "mirror",
-          ease: "easeInOut",
-          delay,
-        };
-
-  return (
-    <div
-      aria-hidden="true"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className={`relative mx-auto flex w-full max-w-[390px] items-center justify-center ${className}`}
-    >
+export function MoleculeVisual({ className = "", compact = false }) {
+  if (compact) {
+    return (
       <svg
-        viewBox="0 0 380 280"
+        aria-hidden="true"
+        viewBox="0 0 180 120"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-auto w-full"
+        className={className}
       >
-        {/* Outer subtle halo rings */}
-        <motion.circle
-          cx="190"
-          cy="140"
-          r="116"
-          stroke="#CFEBDD"
-          strokeWidth="1"
-          strokeDasharray="4 6"
-          animate={prefersReduced ? undefined : { rotate: 360 }}
-          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
-          style={{ transformOrigin: "190px 140px" }}
+        <line x1="22" y1="60" x2="90" y2="18" stroke="#73E4BF" strokeWidth="1.75" />
+        <line x1="90" y1="18" x2="158" y2="60" stroke="#73E4BF" strokeWidth="1.75" />
+        <line x1="158" y1="60" x2="90" y2="102" stroke="#73E4BF" strokeWidth="1.75" />
+        <line x1="90" y1="102" x2="22" y2="60" stroke="#73E4BF" strokeWidth="1.75" />
+        <line
+          x1="90"
+          y1="18"
+          x2="90"
+          y2="102"
+          stroke="#0F6B4F"
+          strokeOpacity="0.28"
+          strokeWidth="1.25"
         />
-        <circle
-          cx="190"
-          cy="140"
-          r="78"
-          fill="#F1FBF6"
-          stroke="#D9F5E8"
+        <line
+          x1="22"
+          y1="60"
+          x2="158"
+          y2="60"
+          stroke="#0F6B4F"
+          strokeOpacity="0.2"
           strokeWidth="1"
+          strokeDasharray="3 4"
         />
-
-        {/* Primary diamond lattice with spring pointer parallax */}
-        <motion.g
-          style={prefersReduced ? undefined : { x: parallaxX, y: parallaxY }}
-        >
-          <motion.g
-            animate={prefersReduced ? undefined : { y: [0, -3, 0] }}
-            transition={driftTransition(0)}
-          >
-            <line x1="70" y1="140" x2="190" y2="64" stroke="#73E4BF" strokeWidth="2.2" />
-            <line x1="190" y1="64" x2="310" y2="140" stroke="#73E4BF" strokeWidth="2.2" />
-            <line x1="310" y1="140" x2="190" y2="216" stroke="#73E4BF" strokeWidth="2.2" />
-            <line x1="190" y1="216" x2="70" y2="140" stroke="#73E4BF" strokeWidth="2.2" />
-
-            {/* Internal valence cross-bonds */}
-            <line
-              x1="190"
-              y1="64"
-              x2="190"
-              y2="216"
-              stroke="#0F6B4F"
-              strokeOpacity="0.3"
-              strokeWidth="1.5"
-            />
-            <line
-              x1="70"
-              y1="140"
-              x2="310"
-              y2="140"
-              stroke="#0F6B4F"
-              strokeOpacity="0.2"
-              strokeWidth="1.2"
-              strokeDasharray="3 4"
-            />
-
-            {/* Nodes */}
-            {nodePositions.map((node) => (
-              <g key={`${node.cx}-${node.cy}`}>
-                <motion.circle
-                  cx={node.cx}
-                  cy={node.cy}
-                  r={node.r + 7}
-                  fill={node.fill}
-                  fillOpacity="0.16"
-                  animate={
-                    prefersReduced
-                      ? undefined
-                      : { scale: [1, 1.18, 1], opacity: [0.65, 1, 0.65] }
-                  }
-                  transition={driftTransition(node.delay)}
-                  style={{ transformOrigin: `${node.cx}px ${node.cy}px` }}
-                />
-                <motion.circle
-                  cx={node.cx}
-                  cy={node.cy}
-                  r={node.r}
-                  fill={node.fill}
-                  animate={prefersReduced ? undefined : { scale: [1, 1.07, 1] }}
-                  transition={driftTransition(node.delay)}
-                  style={{ transformOrigin: `${node.cx}px ${node.cy}px` }}
-                />
-              </g>
-            ))}
-          </motion.g>
-        </motion.g>
+        <circle cx="22" cy="60" r="6" fill="#73E4BF" />
+        <circle cx="90" cy="18" r="6" fill="#0F6B4F" />
+        <circle cx="158" cy="60" r="6" fill="#73E4BF" />
+        <circle cx="90" cy="102" r="6" fill="#0F6B4F" />
       </svg>
-    </div>
+    );
+  }
+
+  // Full-width architectural molecular horizon rule for the hero base
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1200 44"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`block h-11 w-full ${className}`}
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <line x1="0" y1="22" x2="1200" y2="22" stroke="#CFEBDD" strokeWidth="1" />
+      <path
+        d="M520 22 L560 7 L600 22 L640 37 L680 22"
+        stroke="#73E4BF"
+        strokeWidth="1.4"
+        fill="none"
+      />
+      <line x1="180" y1="22" x2="180" y2="10" stroke="#CFEBDD" strokeWidth="1" />
+      <line x1="1020" y1="22" x2="1020" y2="34" stroke="#CFEBDD" strokeWidth="1" />
+      <circle cx="180" cy="10" r="2.5" fill="#CFEBDD" />
+      <circle cx="360" cy="22" r="2.5" fill="#73E4BF" />
+      <circle cx="520" cy="22" r="3" fill="#73E4BF" />
+      <circle cx="560" cy="7" r="3" fill="#0F6B4F" />
+      <circle cx="600" cy="22" r="4" fill="#0F6B4F" />
+      <circle cx="640" cy="37" r="3" fill="#0F6B4F" />
+      <circle cx="680" cy="22" r="3" fill="#73E4BF" />
+      <circle cx="840" cy="22" r="2.5" fill="#73E4BF" />
+      <circle cx="1020" cy="34" r="2.5" fill="#CFEBDD" />
+    </svg>
   );
 }

@@ -28,6 +28,11 @@ export const en = {
       "Based in Poland, Valence Chem is developing a range of additives, adhesion promoters and catalysts for European industry.",
     heroPrimaryCta: "Explore products",
     heroSecondaryCta: "Request a quote",
+    portfolioIndexTitle: "Portfolio structure",
+    statFamilies: "Product families",
+    statCategories: "Categories",
+    statIndustries: "Industries",
+    otherPortfoliosLabel: "Additional portfolios",
     featuredHeading: "Featured product families",
     featuredIntro:
       "Core portfolios developed for European industrial buyers and formulators.",
@@ -185,12 +190,16 @@ export const en = {
     selectedProductLabel: "Selected product",
     selectedFamilyLabel: "Selected product family",
     companyLabel: "Company",
+    companyPlaceholder: "e.g. Company name",
     contactNameLabel: "Contact name",
+    contactNamePlaceholder: "Full name",
     emailLabel: "Business email",
+    emailPlaceholder: "name@company.com",
     applicationLabel: "Application or product",
     applicationPlaceholder:
       "Describe the process, target specification or product requirement…",
     quantityLabel: "Quantity",
+    quantityPlaceholder: "e.g. 25",
     unitLabel: "Unit",
     units: {
       kg: "kg",
@@ -200,6 +209,7 @@ export const en = {
       other: "Other",
     },
     deliveryCountryLabel: "Delivery country",
+    deliveryCountryPlaceholder: "e.g. Poland, Germany",
     targetDateLabel: "Target date",
     documentsLegend: "Documents requested (optional)",
     docOptions: {

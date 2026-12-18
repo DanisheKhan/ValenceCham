@@ -29,6 +29,11 @@ export const pl = {
       "Działając w Polsce, Valence Chem rozwija ofertę dodatków, promotorów adhezji i katalizatorów dla przemysłu europejskiego.",
     heroPrimaryCta: "Poznaj produkty",
     heroSecondaryCta: "Poproś o wycenę",
+    portfolioIndexTitle: "Struktura oferty",
+    statFamilies: "Grupy produktów",
+    statCategories: "Kategorie",
+    statIndustries: "Branże",
+    otherPortfoliosLabel: "Pozostałe obszary",
     featuredHeading: "Wybrane grupy produktów",
     featuredIntro:
       "Kluczowe obszary oferty rozwijane z myślą o europejskich odbiorcach przemysłowych i twórcach formulacji.",
@@ -194,12 +199,16 @@ export const pl = {
     selectedProductLabel: "Wybrany produkt",
     selectedFamilyLabel: "Wybrana grupa produktów",
     companyLabel: "Firma",
+    companyPlaceholder: "np. Nazwa firmy Sp. z o.o.",
     contactNameLabel: "Osoba kontaktowa",
+    contactNamePlaceholder: "Imię i nazwisko",
     emailLabel: "Służbowy adres e-mail",
+    emailPlaceholder: "imie@firma.pl",
     applicationLabel: "Zastosowanie lub produkt",
     applicationPlaceholder:
       "Opisz proces, docelową specyfikację lub wymaganie produktowe…",
     quantityLabel: "Ilość",
+    quantityPlaceholder: "np. 25",
     unitLabel: "Jednostka",
     units: {
       kg: "kg",
@@ -209,6 +218,7 @@ export const pl = {
       other: "Inna",
     },
     deliveryCountryLabel: "Kraj dostawy",
+    deliveryCountryPlaceholder: "np. Polska, Niemcy",
     targetDateLabel: "Planowany termin",
     documentsLegend: "Wnioskowane dokumenty (opcjonalnie)",
     docOptions: {

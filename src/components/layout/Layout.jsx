@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { localePath, useLang, useTranslations } from "@/i18n";
@@ -48,21 +48,23 @@ export function Layout() {
       </a>
       <Header />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {prefersReduced ? (
-          <Outlet />
-        ) : (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
-        )}
+        <Suspense fallback={<div aria-hidden="true" className="min-h-[60vh] bg-white" />}>
+          {prefersReduced ? (
+            <Outlet />
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Outlet />
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </Suspense>
       </main>
       <Footer />
       <MobileCTA />

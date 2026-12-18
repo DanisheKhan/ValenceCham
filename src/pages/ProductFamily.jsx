@@ -1,9 +1,9 @@
-import { Link, useParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { useParams } from "react-router-dom";
 import { getFamilyBySlug, getProductsByFamily } from "@/lib/catalog";
 import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { SEO } from "@/components/seo/SEO";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { ProductRow } from "@/components/products/ProductCard";
@@ -31,41 +31,27 @@ export function ProductFamily() {
         description={familyDesc}
       />
 
-      <Section tone="white" spacing="hero">
-        <nav aria-label={copy.nav.breadcrumbLabel} className="mb-8">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-brand-muted">
-            <li>
-              <Link to={localePath(lang)} className="hover:text-green-700">
-                {copy.nav.home}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li>
-              <Link
-                to={localePath(lang, "/products")}
-                className="hover:text-green-700"
-              >
-                {copy.nav.products}
-              </Link>
-            </li>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <li aria-current="page" className="font-medium text-green-900">
-              {familyName}
-            </li>
-          </ol>
-        </nav>
+      <PageHeader
+        title={familyName}
+        description={familyDesc}
+        subtitle={copy.products.itemCount(familyProducts.length)}
+        breadcrumbs={[
+          { label: copy.nav.home, to: localePath(lang), ariaLabel: copy.nav.breadcrumbLabel },
+          { label: copy.nav.products, to: localePath(lang, "/products") },
+          { label: familyName },
+        ]}
+        actions={
+          <Button
+            to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
+            variant="primary"
+          >
+            {copy.productDetail.discussApplication}
+          </Button>
+        }
+      />
 
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-bold tracking-[-0.03em] text-green-900 sm:text-4xl">
-            {familyName}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-brand-muted">
-            {familyDesc}
-          </p>
-        </div>
-
-        {/* Minimal hairline product table matching Offer PDF structure */}
-        <div className="mt-12">
+      <Section tone="white" spacing="tight">
+        <div className="pb-6">
           <div className="hidden border-b border-green-700/25 px-3 pb-3 text-xs font-semibold tracking-[0.08em] text-green-700 uppercase md:grid md:grid-cols-12 md:gap-6">
             <span className="md:col-span-5">{categoryHeader}</span>
             <span className="md:col-span-7">{applicationHeader}</span>
@@ -75,18 +61,18 @@ export function ProductFamily() {
               <ProductRow key={product.slug} product={product} />
             ))}
           </ul>
-        </div>
 
-        <div className="mt-12 flex flex-wrap items-center gap-4 border-t border-border pt-8">
-          <Button
-            to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
-            variant="primary"
-          >
-            {copy.productDetail.discussApplication}
-          </Button>
-          <Button to={localePath(lang, "/products")} variant="secondary">
-            {copy.home.viewAllProducts}
-          </Button>
+          <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-border pt-7">
+            <Button
+              to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
+              variant="primary"
+            >
+              {copy.productDetail.discussApplication}
+            </Button>
+            <Button to={localePath(lang, "/products")} variant="secondary">
+              {copy.home.viewAllProducts}
+            </Button>
+          </div>
         </div>
       </Section>
     </>
