@@ -60,12 +60,34 @@ export function getPublishedMilestones() {
 export function matchesProductQuery(product, query, lang) {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return true;
-  const localName = getLocalized(product.name, lang).toLowerCase();
-  const enName = (product.name?.en ?? "").toLowerCase();
-  const plName = (product.name?.pl ?? "").toLowerCase();
-  return (
-    localName.includes(normalized) ||
-    enName.includes(normalized) ||
-    plName.includes(normalized)
-  );
+  const family = getFamilyBySlug(product.family);
+  const industryHaystack = (product.industries ?? [])
+    .map((slug) => {
+      const ind = getIndustryBySlug(slug);
+      return ind ? `${ind.name?.en ?? ""} ${ind.name?.pl ?? ""}` : "";
+    })
+    .join(" ");
+
+  const haystack = [
+    getLocalized(product.name, lang),
+    product.name?.en ?? "",
+    product.name?.pl ?? "",
+    getLocalized(product.application, lang),
+    product.application?.en ?? "",
+    product.application?.pl ?? "",
+    family?.name?.en ?? "",
+    family?.name?.pl ?? "",
+    industryHaystack,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  return haystack.includes(normalized);
+}
+
+export function getRelatedProducts(product, limit = 4) {
+  if (!product) return [];
+  return getProductsByFamily(product.family)
+    .filter((item) => item.slug !== product.slug)
+    .slice(0, limit);
 }

@@ -1,9 +1,10 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import {
   getFamilyBySlug,
   getIndustryBySlug,
   getProductBySlugs,
+  getRelatedProducts,
 } from "@/lib/catalog";
 import { getLocalized, hasItems, hasValue } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
@@ -11,6 +12,10 @@ import { SEO } from "@/components/seo/SEO";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { FamilyMotif } from "@/components/ui/FamilyMotif";
+import { InteractiveCard } from "@/components/ui/InteractiveCard";
+import { ProductCard } from "@/components/products/ProductCard";
 import { ProductSpecs } from "@/components/products/ProductSpecs";
 import { DocsList } from "@/components/products/DocsList";
 import { NotFound } from "./NotFound";
@@ -30,6 +35,7 @@ export function ProductDetail() {
   const relatedIndustries = product.industries
     .map((slug) => getIndustryBySlug(slug))
     .filter(Boolean);
+  const relatedProducts = getRelatedProducts(product, 3);
 
   const hasGrade = hasValue(product.grade);
   const ctaHref = hasGrade
@@ -63,6 +69,23 @@ export function ProductDetail() {
     },
   ].filter((field) => hasValue(field.value));
 
+  const checklistItems =
+    lang === "pl"
+      ? [
+          "Zastosowanie, strumień procesowy lub podłoża",
+          "Wymagana specyfikacja lub metoda badań",
+          "Przybliżone roczne zapotrzebowanie i opakowanie",
+          "Kraj dostawy oraz potrzeba TDS / SDS / wyników partii",
+        ]
+      : [
+          "Application context, process stream or substrates",
+          "Target specification or test method to satisfy",
+          "Approximate annual volume and preferred packaging",
+          "Delivery country and any TDS / SDS / batch-result needs",
+        ];
+
+  const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+
   return (
     <>
       <SEO
@@ -79,6 +102,16 @@ export function ProductDetail() {
           { label: familyName, to: localePath(lang, `/products/${family.slug}`) },
           { label: productName },
         ]}
+        actions={
+          <div className="flex items-center gap-2">
+            <CopyButton
+              value={shareUrl}
+              label={lang === "pl" ? "Kopiuj link do produktu" : "Copy product link"}
+              copiedLabel={lang === "pl" ? "Skopiowano link" : "Link copied"}
+              className="size-10 rounded-xl border border-border bg-white"
+            />
+          </div>
+        }
       />
 
       <Section tone="white" spacing="tight">
@@ -104,6 +137,28 @@ export function ProductDetail() {
 
             <ProductSpecs properties={product.properties} />
 
+            {/* Guided Enquiry Readiness Checklist — makes sparse pre-launch records genuinely useful */}
+            <div className="mt-10 rounded-2xl border border-border bg-white p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-green-900">
+                  {lang === "pl"
+                    ? "Co warto podać w zapytaniu technicznym"
+                    : "Enquiry readiness checklist"}
+                </h2>
+                <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-green-900">
+                  {lang === "pl" ? "Szybsza wycena" : "Faster review"}
+                </span>
+              </div>
+              <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {checklistItems.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-sm text-brand-muted">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-green-700" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {hasItems(product.documents) && (
               <div className="mt-10">
                 <DocsList
@@ -113,7 +168,7 @@ export function ProductDetail() {
               </div>
             )}
 
-            <aside className="mt-10 rounded-2xl border border-border bg-green-50 p-5 sm:p-6">
+            <aside className="mt-8 rounded-2xl border border-border bg-green-50 p-5 sm:p-6">
               <h2 className="text-xs font-semibold tracking-[0.08em] text-green-700 uppercase">
                 {copy.productDetail.regulatoryNoteHeading}
               </h2>
@@ -134,8 +189,20 @@ export function ProductDetail() {
           </div>
 
           <aside className="lg:col-span-4">
-            <div className="vc-card-interactive rounded-2xl p-6">
-              <Button to={ctaHref} variant="primary" size="lg" className="w-full">
+            <InteractiveCard className="rounded-2xl p-6 lg:sticky lg:top-24">
+              <div className="mb-5 flex items-center gap-3.5 border-b border-border pb-4">
+                <FamilyMotif slug={family.slug} className="size-11" />
+                <div className="min-w-0">
+                  <p className="text-[0.6875rem] font-semibold tracking-[0.08em] text-green-700 uppercase">
+                    {lang === "pl" ? "Grupa produktów" : "Product family"}
+                  </p>
+                  <p className="truncate text-sm font-semibold text-green-900">
+                    {familyName}
+                  </p>
+                </div>
+              </div>
+
+              <Button to={ctaHref} variant="primary" size="lg" className="w-full rounded-xl">
                 {ctaLabel}
               </Button>
 
@@ -159,7 +226,6 @@ export function ProductDetail() {
                 </div>
               )}
 
-              {/* Minimal visual bond path: Family -> Product -> Industries */}
               <div className="mt-6 border-t border-border pt-5">
                 <p className="text-[0.6875rem] font-semibold tracking-[0.1em] text-brand-muted uppercase">
                   {lang === "pl" ? "Struktura powiązań" : "Portfolio path"}
@@ -186,9 +252,34 @@ export function ProductDetail() {
                   </li>
                 </ol>
               </div>
-            </div>
+            </InteractiveCard>
           </aside>
         </div>
+
+        {/* Related sibling categories in this family */}
+        {hasItems(relatedProducts) && (
+          <div className="mt-8 border-t border-border pt-10 pb-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 className="text-xl font-semibold tracking-[-0.02em] text-green-900">
+                {lang === "pl"
+                  ? "Powiązane kategorie w tej grupie"
+                  : "Related categories in this family"}
+              </h2>
+              <Link
+                to={localePath(lang, `/products/${family.slug}`)}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-green-700 hover:text-green-800"
+              >
+                {copy.products.viewFamily}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedProducts.map((item) => (
+                <ProductCard key={item.slug} product={item} />
+              ))}
+            </div>
+          </div>
+        )}
       </Section>
     </>
   );

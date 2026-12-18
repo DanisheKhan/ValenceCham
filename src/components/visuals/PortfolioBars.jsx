@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { families } from "@/data/families";
 import { getProductsByFamily, getPublishedProducts } from "@/lib/catalog";
@@ -6,12 +7,13 @@ import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 
 /**
- * Live proportional distribution chart computed strictly from src/data/products.js.
- * Shows the real share of catalog categories in each of the 6 product families.
+ * Live animated proportional distribution chart computed strictly from
+ * src/data/products.js. Bars grow smoothly from 0% on scroll-in with zero overflow.
  */
 export function PortfolioBars() {
   const lang = useLang();
   const copy = useTranslations();
+  const prefersReduced = useReducedMotion();
   const total = getPublishedProducts().length || 1;
 
   const rows = families
@@ -39,8 +41,8 @@ export function PortfolioBars() {
         </span>
       </div>
 
-      <ul className="mt-5 space-y-4">
-        {rows.map((row) => {
+      <ul className="mt-5 space-y-3.5">
+        {rows.map((row, idx) => {
           const widthPct = Math.max(8, Math.round((row.count / maxCount) * 100));
           return (
             <li key={row.slug}>
@@ -52,7 +54,10 @@ export function PortfolioBars() {
                   <span className="truncate font-medium text-green-900 transition-colors duration-300 group-hover:text-green-700">
                     {row.name}
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tabular-nums text-green-700">
+                  <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums text-green-700">
+                    <span className="text-[0.6875rem] font-medium text-brand-muted">
+                      {row.pct}%
+                    </span>
                     <span>{row.count}</span>
                     <ArrowUpRight
                       aria-hidden="true"
@@ -61,9 +66,16 @@ export function PortfolioBars() {
                   </span>
                 </div>
                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-green-50">
-                  <div
-                    style={{ width: `${widthPct}%` }}
-                    className="h-full rounded-full bg-gradient-to-r from-mint to-green-700 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] origin-left group-hover:scale-x-[1.03]"
+                  <motion.div
+                    initial={prefersReduced ? { width: `${widthPct}%` } : { width: "0%" }}
+                    whileInView={{ width: `${widthPct}%` }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{
+                      duration: 0.78,
+                      delay: idx * 0.06,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="h-full rounded-full bg-gradient-to-r from-mint to-green-700 transition-all duration-300 group-hover:brightness-95"
                   />
                 </div>
               </Link>

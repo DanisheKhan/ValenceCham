@@ -1,3 +1,6 @@
+import { lazy, Suspense, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { company } from "@/data/company";
 import { documents } from "@/data/documents";
 import { manufacturing } from "@/data/manufacturing";
@@ -8,11 +11,18 @@ import { SEO } from "@/components/seo/SEO";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { DocsList } from "@/components/products/DocsList";
 import { PortfolioBars } from "@/components/visuals/PortfolioBars";
 import { DocumentationFlow } from "@/components/visuals/DocumentationFlow";
 import { Reveal } from "@/components/ui/Reveal";
+
+const PolandHubVisual = lazy(() =>
+  import("@/components/three/PolandHubVisual").then((m) => ({
+    default: m.PolandHubVisual,
+  })),
+);
 
 function FocusGlyph({ type }) {
   return (
@@ -56,62 +66,92 @@ function FocusGlyph({ type }) {
   );
 }
 
-function PolandSchematicMark() {
+function ProcurementFaq() {
   const lang = useLang();
+  const prefersReduced = useReducedMotion();
+  const [openIdx, setOpenIdx] = useState(0);
+
+  const items =
+    lang === "pl"
+      ? [
+          {
+            q: "Czy muszę zakładać konto, aby wysłać zapytanie?",
+            a: "Nie. Zapytanie techniczne lub prośbę o dokumentację TDS / SDS możesz przesłać bezpośrednio przez formularz — bez rejestracji.",
+          },
+          {
+            q: "Jak potwierdzacie dostępność dokumentów TDS i SDS?",
+            a: "Dla każdego zapytania potwierdzamy proponowany gatunek, jego pochodzenie oraz informujemy, które dokumenty techniczne i bezpieczeństwa są dostępne do weryfikacji.",
+          },
+          {
+            q: "Czy mogę zapytać o kilka kategorii produktów naraz?",
+            a: "Tak. Wymień wszystkie interesujące Cię kategorie oraz zastosowania bezpośrednio w polu opisu formularza kontaktowego.",
+          },
+          {
+            q: "Jaki jest obecny status produkcji w Polsce?",
+            a: "Planujemy rozwój zdolności produkcyjnych w Polsce. W miarę postępów projektu będziemy publikować zweryfikowane informacje o zakładzie, obsługiwanych grupach produktów i etapach produkcji.",
+          },
+        ]
+      : [
+          {
+            q: "Do I need an account to submit an enquiry?",
+            a: "No. You can send technical enquiries or TDS / SDS documentation requests directly through the form without creating an account.",
+          },
+          {
+            q: "How are TDS and SDS documents confirmed?",
+            a: "For every enquiry, we confirm the proposed grade, its manufacturing origin and which technical and safety documents are available for review. Include a note if you need batch-specific results.",
+          },
+          {
+            q: "Can I enquire about multiple product categories at once?",
+            a: "Yes. Simply list the categories and applications you need directly inside the enquiry form description field.",
+          },
+          {
+            q: "What is the current status of manufacturing in Poland?",
+            a: "We plan to develop manufacturing capabilities in Poland. As the project progresses, verified site details, product families and production stages will be published here.",
+          },
+        ];
+
   return (
-    <div className="vc-card-interactive group rounded-2xl p-6">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 360 170"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-40 w-full"
-      >
-        <circle
-          cx="180"
-          cy="85"
-          r="76"
-          stroke="#D9F5E8"
-          strokeWidth="1"
-          strokeDasharray="3 5"
-          className="origin-[180px_85px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-        />
-        <circle cx="180" cy="85" r="52" stroke="#CFEBDD" strokeWidth="1" />
-        <circle
-          cx="180"
-          cy="85"
-          r="28"
-          className="fill-green-50 stroke-mint transition-colors duration-500 group-hover:fill-green-100/80"
-          strokeWidth="1.2"
-        />
-        <line x1="60" y1="85" x2="300" y2="85" stroke="#CFEBDD" strokeWidth="1" />
-        <line x1="180" y1="12" x2="180" y2="158" stroke="#CFEBDD" strokeWidth="1" />
-        <path
-          d="M144 85 L180 51 L216 85 L180 119 Z"
-          stroke="#73E4BF"
-          strokeWidth="1.5"
-          fill="none"
-        />
-        <circle cx="180" cy="85" r="6.5" fill="#0F6B4F" />
-        <circle
-          cx="180"
-          cy="85"
-          r="12"
-          stroke="#0F6B4F"
-          strokeOpacity="0.24"
-          strokeWidth="1.5"
-          className="origin-[180px_85px] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-125"
-        />
-        <circle cx="144" cy="85" r="3" fill="#73E4BF" />
-        <circle cx="216" cy="85" r="3" fill="#73E4BF" />
-        <circle cx="180" cy="51" r="3" fill="#0F6B4F" />
-        <circle cx="180" cy="119" r="3" fill="#0F6B4F" />
-      </svg>
-      <div className="mt-2 flex items-center justify-between border-t border-border pt-3 text-xs">
-        <span className="font-semibold text-green-900">
-          {company.city}, {getLocalized(company.country, lang)}
-        </span>
-        <span className="text-brand-muted">{company.legal}</span>
+    <div className="mt-12 border-t border-border pt-10">
+      <h3 className="text-lg font-semibold text-green-900">
+        {lang === "pl" ? "Często zadawane pytania" : "Procurement FAQ"}
+      </h3>
+      <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-white">
+        {items.map((item, idx) => {
+          const isOpen = openIdx === idx;
+          return (
+            <div key={item.q}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-green-900 transition-colors hover:bg-green-50/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
+              >
+                <span>{item.q}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-4 shrink-0 text-green-700 transition-transform duration-300 ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <p className="px-5 pb-4 text-sm leading-relaxed text-brand-muted">
+                      {item.a}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -322,19 +362,26 @@ export function Company() {
                       {row.label}
                     </dt>
                     <dd
-                      className={`text-sm font-medium text-green-900 sm:col-span-3 ${
+                      className={`flex items-center justify-between gap-2 text-sm font-medium text-green-900 sm:col-span-3 ${
                         row.mono ? "tabular-nums" : ""
                       }`}
                     >
                       {row.href ? (
                         <a
                           href={row.href}
-                          className="text-green-700 underline-offset-4 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                          className="truncate text-green-700 underline-offset-4 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                         >
                           {row.value}
                         </a>
                       ) : (
-                        row.value
+                        <span className="truncate">{row.value}</span>
+                      )}
+                      {(row.mono || row.href) && (
+                        <CopyButton
+                          value={row.value}
+                          label={`${lang === "pl" ? "Kopiuj" : "Copy"} ${row.label}`}
+                          copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
+                        />
                       )}
                     </dd>
                   </div>
@@ -373,7 +420,13 @@ export function Company() {
               )}
             </div>
             <div className="lg:col-span-5">
-              <PolandSchematicMark />
+              <Suspense
+                fallback={
+                  <div className="h-60 rounded-2xl border border-border bg-green-50/60" />
+                }
+              >
+                <PolandHubVisual />
+              </Suspense>
             </div>
           </div>
 
@@ -440,6 +493,8 @@ export function Company() {
               />
             </div>
           )}
+
+          <ProcurementFaq />
         </Reveal>
       </Section>
     </>

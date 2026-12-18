@@ -32,7 +32,32 @@ const NotFound = lazy(() =>
 );
 
 function RouteFallback() {
-  return <div aria-hidden="true" className="min-h-[calc(100svh-4rem)] bg-white" />;
+  return (
+    <div aria-hidden="true" className="relative min-h-[calc(100svh-4rem)] bg-white">
+      <div className="h-[2px] w-full overflow-hidden bg-green-50">
+        <div className="vc-route-loader h-full w-2/5 bg-gradient-to-r from-transparent via-green-700 to-mint" />
+      </div>
+      <div className="flex min-h-[50svh] items-center justify-center">
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 32 32"
+          fill="none"
+          className="animate-pulse opacity-45"
+        >
+          <path
+            d="M16 5 L27 25 L5 25 Z"
+            stroke="#0F6B4F"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <circle cx="16" cy="5" r="2.8" fill="#0F6B4F" />
+          <circle cx="27" cy="25" r="2.8" fill="#73E4BF" />
+          <circle cx="5" cy="25" r="2.8" fill="#73E4BF" />
+        </svg>
+      </div>
+    </div>
+  );
 }
 
 function IndustriesRedirect() {

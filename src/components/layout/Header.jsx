@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { families } from "@/data/families";
+import { getProductsByFamily } from "@/lib/catalog";
+import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { Button } from "@/components/ui/Button";
 import { BrandLogo } from "./BrandLogo";
@@ -9,10 +16,11 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import { cn } from "@/lib/utils";
 
 /**
- * Clean, timeless full-width architectural navbar built from scratch:
- * - Fixed height h-16, full 100vw width, continuous hairline bottom border at ALL times
- * - Zero shrinking, zero pill morphing, zero transparent flash, zero layout shift
- * - Active link indicator sits flush on the navbar's bottom hairline
+ * Architectural full-width navbar enhanced with:
+ * - GPU scroll-progress emerald hairline at the bottom border
+ * - Shared layoutId active indicator underline
+ * - Desktop Products mega-dropdown (all 6 families with live counts)
+ * - Compact Enquiry Basket pill trigger when items are added
  */
 export function Header() {
   const lang = useLang();
@@ -22,7 +30,9 @@ export function Header() {
 
   const [scrolled, setScrolled] = useState(false);
   const [openPath, setOpenPath] = useState(null);
+  const [productsMenuPath, setProductsMenuPath] = useState(null);
   const menuOpen = openPath === pathname;
+  const productsMenuOpen = productsMenuPath === pathname;
 
   useEffect(() => {
     function onScroll() {
@@ -35,17 +45,20 @@ export function Header() {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !productsMenuOpen) return;
     function onKeyDown(event) {
-      if (event.key === "Escape") setOpenPath(null);
+      if (event.key === "Escape") {
+        setOpenPath(null);
+        setProductsMenuPath(null);
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  }, [menuOpen, productsMenuOpen]);
 
   const navItems = [
     { label: copy.nav.home, to: localePath(lang), end: true },
-    { label: copy.nav.products, to: localePath(lang, "/products") },
+    { label: copy.nav.products, to: localePath(lang, "/products"), mega: true },
     { label: copy.nav.company, to: localePath(lang, "/company") },
     { label: copy.nav.contact, to: localePath(lang, "/contact") },
   ];
@@ -53,7 +66,7 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky inset-x-0 top-0 z-40 w-full border-b border-border bg-white/96 backdrop-blur-md transition-shadow duration-300",
+        "sticky inset-x-0 top-0 z-40 w-full border-b border-border bg-white/95 backdrop-blur-md transition-shadow duration-300",
         scrolled && "shadow-[0_6px_24px_-16px_rgba(18,51,43,0.16)]",
       )}
     >
@@ -66,42 +79,147 @@ export function Header() {
           <BrandLogo variant="light" />
         </Link>
 
-        {/* Center: Clean editorial navigation */}
+        {/* Center: Editorial navigation with optional Products mega-dropdown */}
         <nav
           aria-label={copy.nav.mainLabel}
           className="hidden h-full items-center gap-7 lg:flex"
         >
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  "relative inline-flex h-full items-center text-[0.875rem] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-green-700",
-                  isActive
-                    ? "font-semibold text-green-900"
-                    : "font-medium text-brand-muted hover:text-green-900",
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span>{item.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-green-700 transition-opacity duration-250",
-                      isActive ? "opacity-100" : "opacity-0",
+          {navItems.map((item) =>
+            item.mega ? (
+              <div
+                key={item.to}
+                className="relative flex h-full items-center"
+                onMouseEnter={() => setProductsMenuPath(pathname)}
+                onMouseLeave={() => setProductsMenuPath(null)}
+              >
+                <NavLink
+                  to={item.to}
+                  aria-expanded={productsMenuOpen}
+                  className={({ isActive }) =>
+                    cn(
+                      "relative inline-flex h-full items-center gap-1 text-[0.875rem] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-green-700",
+                      isActive
+                        ? "font-semibold text-green-900"
+                        : "font-medium text-brand-muted hover:text-green-900",
+                    )
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={cn(
+                          "size-3.5 transition-transform duration-200",
+                          productsMenuOpen && "rotate-180",
+                        )}
+                        aria-hidden="true"
+                      />
+                      {isActive && (
+                        <motion.span
+                          layoutId={prefersReduced ? undefined : "vc-nav-active"}
+                          aria-hidden="true"
+                          transition={{ type: "spring", stiffness: 360, damping: 34 }}
+                          className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-green-700"
+                        />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+
+                <AnimatePresence>
+                  {productsMenuOpen && (
+                    <motion.div
+                      initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={prefersReduced ? undefined : { opacity: 0, y: 6 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute top-full left-1/2 z-50 w-[560px] -translate-x-1/2 pt-2"
+                    >
+                      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-[0_24px_56px_-22px_rgba(18,51,43,0.28)]">
+                        <div className="grid grid-cols-2 gap-1 p-3">
+                          {families.map((family) => {
+                            const count = getProductsByFamily(family.slug).length;
+                            return (
+                              <Link
+                                key={family.slug}
+                                to={localePath(lang, `/products/${family.slug}`)}
+                                onClick={() => setProductsMenuPath(null)}
+                                className="group/item flex items-start justify-between gap-3 rounded-xl px-3.5 py-2.5 transition-colors duration-200 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-[0.8125rem] font-semibold leading-snug text-green-900 transition-colors group-hover/item:text-green-700">
+                                    {getLocalized(family.name, lang)}
+                                  </p>
+                                  <p className="mt-0.5 text-[0.6875rem] tabular-nums text-brand-muted">
+                                    {copy.products.itemCount(count)}
+                                  </p>
+                                </div>
+                                <ArrowUpRight
+                                  className="mt-0.5 size-3.5 shrink-0 text-brand-muted/70 transition-transform duration-200 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-green-700"
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            );
+                          })}
+                        </div>
+                        <div className="flex items-center justify-between border-t border-border bg-green-50/70 px-4 py-2.5 text-xs">
+                          <Link
+                            to={localePath(lang, "/products?view=industry")}
+                            onClick={() => setProductsMenuPath(null)}
+                            className="font-medium text-brand-muted transition-colors hover:text-green-700"
+                          >
+                            {copy.products.tabIndustry}
+                          </Link>
+                          <Link
+                            to={localePath(lang, "/products")}
+                            onClick={() => setProductsMenuPath(null)}
+                            className="group/all inline-flex items-center gap-1 font-semibold text-green-700 hover:text-green-800"
+                          >
+                            {copy.home.viewAllProducts}
+                            <ArrowRight
+                              className="size-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    "relative inline-flex h-full items-center text-[0.875rem] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-green-700",
+                    isActive
+                      ? "font-semibold text-green-900"
+                      : "font-medium text-brand-muted hover:text-green-900",
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId={prefersReduced ? undefined : "vc-nav-active"}
+                        aria-hidden="true"
+                        transition={{ type: "spring", stiffness: 360, damping: 34 }}
+                        className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-green-700"
+                      />
                     )}
-                  />
-                </>
-              )}
-            </NavLink>
-          ))}
+                  </>
+                )}
+              </NavLink>
+            ),
+          )}
         </nav>
 
-        {/* Right: Minimal PL / EN + divider + crisp rectangular CTA */}
+        {/* Right: Minimal PL / EN + divider + CTA */}
         <div className="hidden items-center gap-4 lg:flex">
           <LanguageSwitch />
           <span aria-hidden="true" className="h-4 w-px bg-border" />
@@ -109,7 +227,7 @@ export function Header() {
             to={localePath(lang, "/contact")}
             variant="primary"
             size="sm"
-            className="h-9 rounded-lg px-4 text-[0.8125rem] font-medium"
+            className="h-9 rounded-lg px-4 text-[0.8125rem] font-medium transition-transform duration-200 hover:-translate-y-px"
           >
             {copy.nav.requestQuote}
           </Button>

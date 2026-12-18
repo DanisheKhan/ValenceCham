@@ -6,6 +6,7 @@ import { SEO } from "@/components/seo/SEO";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
+import { FamilyMotif } from "@/components/ui/FamilyMotif";
 import { ProductRow } from "@/components/products/ProductCard";
 import { NotFound } from "./NotFound";
 
@@ -41,18 +42,22 @@ export function ProductFamily() {
           { label: familyName },
         ]}
         actions={
-          <Button
-            to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
-            variant="primary"
-          >
-            {copy.productDetail.discussApplication}
-          </Button>
+          <div className="flex items-center gap-3">
+            <FamilyMotif slug={family.slug} className="hidden size-12 sm:block" />
+            <Button
+              to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
+              variant="primary"
+              className="rounded-xl"
+            >
+              {copy.productDetail.discussApplication}
+            </Button>
+          </div>
         }
       />
 
       <Section tone="white" spacing="tight">
         <div className="pb-6">
-          <div className="hidden border-b border-green-700/25 px-3 pb-3 text-xs font-semibold tracking-[0.08em] text-green-700 uppercase md:grid md:grid-cols-12 md:gap-6">
+          <div className="hidden border-b border-green-700/25 px-4 pb-3 text-xs font-semibold tracking-[0.08em] text-green-700 uppercase md:grid md:grid-cols-12 md:gap-6">
             <span className="md:col-span-5">{categoryHeader}</span>
             <span className="md:col-span-7">{applicationHeader}</span>
           </div>

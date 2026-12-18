@@ -1,22 +1,43 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { RotateCcw } from "lucide-react";
 import { parseSdf } from "@/lib/parseSdf";
+import { useLang } from "@/i18n";
 import { MoleculeVisual } from "@/components/ui/MoleculeVisual";
+import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const ELEMENT_META = {
+  C: { pl: "Węgiel · szkielet organiczny", en: "Carbon · organic backbone" },
+  H: { pl: "Wodór · atom terminalny", en: "Hydrogen · terminal atom" },
+};
+
 /**
- * Renders the downloaded public-domain NIH PubChem 3D adamantane conformer
- * (/models/adamantane.sdf, CID 9238) with Three.js PBR studio lighting
- * and GSAP ScrollTrigger scroll-driven rotation & parallax.
- * Falls back gracefully to the 2D geometric mark if WebGL is unavailable.
+ * Interactive 3D studio stage featuring the public-domain NIH PubChem
+ * adamantane conformer (/models/adamantane.sdf, CID 9238):
+ * - Drag-to-orbit with smooth inertia damping + reset button
+ * - Raycast hover tooltips inspecting atoms
+ * - GSAP ScrollTrigger scroll-driven rotation
+ * - Scoped pointer tracking & WebGL fallback
  */
 export function MoleculeScene3D({ triggerRef, className = "" }) {
+  const lang = useLang();
   const containerRef = useRef(null);
+  const resetViewRef = useRef(null);
+
   const [fallback, setFallback] = useState(false);
+  const [hoveredAtom, setHoveredAtom] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [userRotated, setUserRotated] = useState(false);
+
+  const handleReset = useCallback(() => {
+    setUserRotated(false);
+    resetViewRef.current?.();
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -44,19 +65,25 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     let scrollTween;
     let resizeObserver;
 
-    const width = container.clientWidth || 520;
-    const height = container.clientHeight || 520;
+    const width = Math.max(1, Math.round(container.clientWidth || 520));
+    const height = Math.max(1, Math.round(container.clientHeight || 500));
+    let lastW = width;
+    let lastH = height;
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.setClearColor(0x000000, 0);
+    renderer.domElement.style.position = "absolute";
+    renderer.domElement.style.inset = "0";
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
 
-    // Soft studio HDR environment reflections (built into Three.js addons)
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     envRT = pmrem.fromScene(roomEnv, 0.04);
@@ -67,47 +94,42 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
     camera.position.set(0, 0, 9.8);
 
-    // Three-point clean light-studio lighting
-    const ambient = new THREE.AmbientLight(0xf1fbf6, 0.7);
-    scene.add(ambient);
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    // Three-point studio lighting
+    scene.add(new THREE.AmbientLight(0xf1fbf6, 0.72));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
     keyLight.position.set(6, 7, 8);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x73e4bf, 0.9);
+    const rimLight = new THREE.DirectionalLight(0x73e4bf, 0.92);
     rimLight.position.set(-7, -3, -5);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight(0xd9f5e8, 0.6);
+    const fillLight = new THREE.DirectionalLight(0xd9f5e8, 0.62);
     fillLight.position.set(-4, 5, 4);
     scene.add(fillLight);
 
-    // Outer group receives pointer inertia + idle drift; inner group receives GSAP scroll
+    // Nested groups: user orbit -> pointer parallax/idle -> GSAP scroll
+    const orbitGroup = new THREE.Group();
     const pointerGroup = new THREE.Group();
     const scrollGroup = new THREE.Group();
     pointerGroup.add(scrollGroup);
-    scene.add(pointerGroup);
+    orbitGroup.add(pointerGroup);
+    scene.add(orbitGroup);
 
-    const geometriesToDispose = [];
-    const materialsToDispose = [];
+    // Shared ceramic-emerald + mint-pearl + satin-silver PBR materials
+    const carbonGeo = new THREE.SphereGeometry(0.42, 42, 42);
+    const hydrogenGeo = new THREE.SphereGeometry(0.24, 32, 32);
+    const bondGeo = new THREE.CylinderGeometry(0.085, 0.085, 1, 20);
 
-    const carbonGeo = new THREE.SphereGeometry(0.42, 48, 48);
-    const hydrogenGeo = new THREE.SphereGeometry(0.24, 36, 36);
-    const bondGeo = new THREE.CylinderGeometry(0.085, 0.085, 1, 24);
-    geometriesToDispose.push(carbonGeo, hydrogenGeo, bondGeo);
-
-    // Deep glossy ceramic emerald for carbon backbone
     const carbonMat = new THREE.MeshPhysicalMaterial({
       color: 0x0f6b4f,
       roughness: 0.18,
       metalness: 0.12,
       clearcoat: 1.0,
       clearcoatRoughness: 0.12,
-      envMapIntensity: 1.15,
+      envMapIntensity: 1.18,
     });
 
-    // Luminous mint frosted pearl for hydrogen atoms
     const hydrogenMat = new THREE.MeshPhysicalMaterial({
       color: 0x73e4bf,
       roughness: 0.24,
@@ -117,7 +139,6 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
       envMapIntensity: 1.05,
     });
 
-    // Brushed satin sage-silver covalent bond cylinders
     const bondMat = new THREE.MeshStandardMaterial({
       color: 0xc2dfd2,
       roughness: 0.34,
@@ -125,106 +146,185 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
       envMapIntensity: 0.95,
     });
 
-    materialsToDispose.push(carbonMat, hydrogenMat, bondMat);
+    const geometriesToDispose = [carbonGeo, hydrogenGeo, bondGeo];
+    const materialsToDispose = [carbonMat, hydrogenMat, bondMat];
 
-    // Pointer-follow target (subtle damping)
-    const pointerTarget = { x: 0, y: 0 };
-    const pointerCurrent = { x: 0, y: 0 };
-
-    function handlePointerMove(event) {
-      if (prefersReduced) return;
-      const nx = event.clientX / window.innerWidth - 0.5;
-      const ny = event.clientY / window.innerHeight - 0.5;
-      pointerTarget.y = nx * 0.42;
-      pointerTarget.x = ny * 0.28;
-    }
-
-    function handleContextLost(event) {
-      event.preventDefault();
-      setFallback(true);
-    }
-
-    renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
-
+    const atomMeshes = [];
     const upVec = new THREE.Vector3(0, 1, 0);
+
+    function populateModel({ atoms, bonds }) {
+      const positions = atoms.map((a) => new THREE.Vector3(a.x, a.y, a.z));
+
+      atoms.forEach((atom, i) => {
+        const isCarbon = atom.element === "C";
+        const mesh = new THREE.Mesh(
+          isCarbon ? carbonGeo : hydrogenGeo,
+          isCarbon ? carbonMat : hydrogenMat,
+        );
+        mesh.position.copy(positions[i]);
+        mesh.userData = { element: atom.element };
+        scrollGroup.add(mesh);
+        atomMeshes.push(mesh);
+      });
+
+      bonds.forEach(({ from, to }) => {
+        const start = positions[from];
+        const end = positions[to];
+        const dir = new THREE.Vector3().subVectors(end, start);
+        const len = dir.length();
+        if (len < 0.001) return;
+
+        const bond = new THREE.Mesh(bondGeo, bondMat);
+        bond.scale.set(1, len, 1);
+        bond.position.copy(start).add(end).multiplyScalar(0.5);
+        bond.quaternion.setFromUnitVectors(upVec, dir.clone().normalize());
+        scrollGroup.add(bond);
+      });
+
+      scrollGroup.rotation.set(0.32, -0.45, 0.12);
+      renderer.render(scene, camera);
+
+      if (!prefersReduced) {
+        const triggerEl = triggerRef?.current ?? container;
+        scrollTween = gsap.to(scrollGroup.rotation, {
+          y: Math.PI * 1.45,
+          x: 0.92,
+          z: 0.34,
+          ease: "none",
+          scrollTrigger: {
+            trigger: triggerEl,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1.5,
+          },
+        });
+      }
+    }
 
     fetch("/models/adamantane.sdf")
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
       })
-      .then((sdfText) => {
+      .then((text) => {
         if (disposed) return;
-        const { atoms, bonds } = parseSdf(sdfText);
-
-        const atomPositions = atoms.map(
-          (a) => new THREE.Vector3(a.x, a.y, a.z),
-        );
-
-        atoms.forEach((atom, i) => {
-          const isCarbon = atom.element === "C";
-          const mesh = new THREE.Mesh(
-            isCarbon ? carbonGeo : hydrogenGeo,
-            isCarbon ? carbonMat : hydrogenMat,
-          );
-          mesh.position.copy(atomPositions[i]);
-          scrollGroup.add(mesh);
-        });
-
-        bonds.forEach(({ from, to }) => {
-          const start = atomPositions[from];
-          const end = atomPositions[to];
-          const dir = new THREE.Vector3().subVectors(end, start);
-          const len = dir.length();
-          if (len < 0.001) return;
-
-          const bond = new THREE.Mesh(bondGeo, bondMat);
-          bond.scale.set(1, len, 1);
-          bond.position.copy(start).add(end).multiplyScalar(0.5);
-          bond.quaternion.setFromUnitVectors(upVec, dir.clone().normalize());
-          scrollGroup.add(bond);
-        });
-
-        // Initial graceful 3/4 orientation
-        scrollGroup.rotation.set(0.32, -0.45, 0.12);
-        renderer.render(scene, camera);
-
-        // GSAP ScrollTrigger — molecule revolves and tilts seamlessly with page scroll
-        if (!prefersReduced) {
-          const triggerEl = triggerRef?.current ?? container;
-          scrollTween = gsap.to(scrollGroup.rotation, {
-            y: Math.PI * 1.45,
-            x: 0.92,
-            z: 0.34,
-            ease: "none",
-            scrollTrigger: {
-              trigger: triggerEl,
-              start: "top top",
-              end: "bottom top",
-              scrub: 1.5,
-            },
-          });
-        }
+        populateModel(parseSdf(text));
       })
       .catch(() => {
         if (!disposed) setFallback(true);
       });
 
-    // Resize handling
+    // Orbit drag state with inertia
+    const orbitTarget = { x: 0, y: 0 };
+    const orbitCurrent = { x: 0, y: 0 };
+    const pointerTarget = { x: 0, y: 0 };
+    const pointerCurrent = { x: 0, y: 0 };
+    let dragging = false;
+    let lastPointer = { x: 0, y: 0 };
+
+    resetViewRef.current = () => {
+      orbitTarget.x = 0;
+      orbitTarget.y = 0;
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+
+    function updateTooltip(event) {
+      if (dragging) {
+        setHoveredAtom(null);
+        return;
+      }
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObjects(atomMeshes, false);
+      if (hits.length > 0) {
+        const el = hits[0].object.userData?.element;
+        if (el) {
+          setHoveredAtom({
+            element: el,
+            x: event.clientX - rect.left,
+            y: event.clientY - rect.top,
+          });
+          return;
+        }
+      }
+      setHoveredAtom(null);
+    }
+
+    function onPointerDown(event) {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      dragging = true;
+      setIsDragging(true);
+      setHoveredAtom(null);
+      lastPointer = { x: event.clientX, y: event.clientY };
+      renderer.domElement.setPointerCapture?.(event.pointerId);
+    }
+
+    function onPointerMove(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (dragging) {
+        const dx = event.clientX - lastPointer.x;
+        const dy = event.clientY - lastPointer.y;
+        lastPointer = { x: event.clientX, y: event.clientY };
+        orbitTarget.y += dx * 0.0085;
+        orbitTarget.x = Math.max(-1.25, Math.min(1.25, orbitTarget.x + dy * 0.0075));
+        setUserRotated(true);
+        return;
+      }
+
+      if (!prefersReduced && rect.width > 0 && rect.height > 0) {
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        pointerTarget.y = nx * 0.42;
+        pointerTarget.x = ny * 0.28;
+      }
+      updateTooltip(event);
+    }
+
+    function onPointerUp() {
+      dragging = false;
+      setIsDragging(false);
+    }
+
+    function onPointerLeave() {
+      dragging = false;
+      setIsDragging(false);
+      setHoveredAtom(null);
+      pointerTarget.x = 0;
+      pointerTarget.y = 0;
+    }
+
+    function onContextLost(event) {
+      event.preventDefault();
+      setFallback(true);
+    }
+
+    const dom = renderer.domElement;
+    dom.addEventListener("pointerdown", onPointerDown);
+    dom.addEventListener("pointermove", onPointerMove);
+    dom.addEventListener("pointerup", onPointerUp);
+    dom.addEventListener("pointercancel", onPointerUp);
+    dom.addEventListener("pointerleave", onPointerLeave);
+    dom.addEventListener("webglcontextlost", onContextLost);
+
     resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const w = Math.max(1, entry.contentRect.width);
-        const h = Math.max(1, entry.contentRect.height);
+        const w = Math.max(1, Math.round(entry.contentRect.width));
+        const h = Math.max(1, Math.round(entry.contentRect.height));
+        if (w === lastW && h === lastH) continue;
+        lastW = w;
+        lastH = h;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+        renderer.setSize(w, h, false);
         if (prefersReduced) renderer.render(scene, camera);
       }
     });
     resizeObserver.observe(container);
 
-    // Smooth damped render loop (idle drift + subtle pointer follow)
     let isVisible = true;
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
@@ -241,13 +341,17 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
       if (!isVisible) return;
 
       const elapsed = clock.getElapsedTime();
-      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.045;
-      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.045;
+      orbitCurrent.x += (orbitTarget.x - orbitCurrent.x) * 0.1;
+      orbitCurrent.y += (orbitTarget.y - orbitCurrent.y) * 0.1;
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.05;
 
-      // Whisper-slow organic idle float & rotation
-      pointerGroup.rotation.x = pointerCurrent.x + Math.sin(elapsed * 0.42) * 0.06;
-      pointerGroup.rotation.y = pointerCurrent.y + elapsed * 0.14;
-      pointerGroup.position.y = Math.sin(elapsed * 0.65) * 0.1;
+      orbitGroup.rotation.x = orbitCurrent.x;
+      orbitGroup.rotation.y = orbitCurrent.y;
+
+      pointerGroup.rotation.x = pointerCurrent.x + Math.sin(elapsed * 0.42) * 0.05;
+      pointerGroup.rotation.y = pointerCurrent.y + elapsed * 0.13;
+      pointerGroup.position.y = Math.sin(elapsed * 0.65) * 0.09;
 
       renderer.render(scene, camera);
     }
@@ -263,14 +367,18 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
       scrollTween?.kill();
       resizeObserver?.disconnect();
       visibilityObserver.disconnect();
-      window.removeEventListener("pointermove", handlePointerMove);
-      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
+      dom.removeEventListener("pointerdown", onPointerDown);
+      dom.removeEventListener("pointermove", onPointerMove);
+      dom.removeEventListener("pointerup", onPointerUp);
+      dom.removeEventListener("pointercancel", onPointerUp);
+      dom.removeEventListener("pointerleave", onPointerLeave);
+      dom.removeEventListener("webglcontextlost", onContextLost);
       geometriesToDispose.forEach((g) => g.dispose());
       materialsToDispose.forEach((m) => m.dispose());
       envRT?.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
+      if (dom.parentNode === container) {
+        container.removeChild(dom);
       }
     };
   }, [triggerRef]);
@@ -284,10 +392,60 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
   }
 
   return (
-    <div
-      ref={containerRef}
-      aria-hidden="true"
-      className={`relative h-[320px] w-full sm:h-[400px] lg:h-[520px] ${className}`}
-    />
+    <div className={cn("relative flex flex-col items-center", className)}>
+      <div
+        ref={containerRef}
+        role="img"
+        aria-label={
+          lang === "pl"
+            ? "Interaktywny model 3D cząsteczki adamantanu. Przeciągnij, aby obrócić."
+            : "Interactive 3D adamantane molecule model. Drag to rotate."
+        }
+        className={cn(
+          "relative h-[320px] w-full touch-none select-none sm:h-[400px] lg:h-[500px]",
+          isDragging ? "cursor-grabbing" : "cursor-grab",
+        )}
+      >
+        {/* Raycast atom hover tooltip */}
+        {hoveredAtom && (
+          <div
+            style={{
+              left: Math.min(Math.max(12, hoveredAtom.x + 14), 320),
+              top: Math.max(8, hoveredAtom.y - 38),
+            }}
+            className="pointer-events-none absolute z-20 flex items-center gap-2 rounded-full border border-border bg-white/92 px-3 py-1 text-[0.6875rem] shadow-[0_8px_24px_-12px_rgba(18,51,43,0.28)] backdrop-blur-sm"
+          >
+            <span className="inline-flex size-5 items-center justify-center rounded-full bg-green-700 text-[0.625rem] font-bold text-white">
+              {hoveredAtom.element}
+            </span>
+            <span className="font-medium whitespace-nowrap text-green-900">
+              {ELEMENT_META[hoveredAtom.element]?.[lang] ?? hoveredAtom.element}
+            </span>
+          </div>
+        )}
+
+        {/* Quiet reset orbit button when rotated */}
+        {userRotated && (
+          <button
+            type="button"
+            onClick={handleReset}
+            aria-label={lang === "pl" ? "Resetuj widok" : "Reset view"}
+            className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-white/90 px-3 py-1.5 text-[0.7rem] font-medium text-green-900 shadow-sm backdrop-blur-sm transition-colors hover:border-green-700 hover:text-green-700"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>{lang === "pl" ? "Reset" : "Reset"}</span>
+          </button>
+        )}
+      </div>
+
+      <p className="mt-1 text-center text-[0.7rem] text-brand-muted/85">
+        <span className="font-semibold text-green-700">C₁₀H₁₆</span>
+        {" · "}
+        {lang === "pl"
+          ? "Adamantan · przeciągnij, aby obrócić"
+          : "Adamantane · drag to rotate"}
+      </p>
+    </div>
   );
 }
+

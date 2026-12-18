@@ -1,9 +1,10 @@
 import { useId, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, AlertCircle, Check } from "lucide-react";
+import { CheckCircle2, AlertCircle, Check, ChevronDown } from "lucide-react";
 import { company } from "@/data/company";
-import { getFamilyBySlug, getProductBySlug } from "@/lib/catalog";
+import { families } from "@/data/families";
+import { getFamilyBySlug, getIndustryBySlug, getProductBySlug } from "@/lib/catalog";
 import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { Button } from "@/components/ui/Button";
@@ -12,10 +13,10 @@ import { cn } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const labelClass = "block text-xs font-medium text-green-900";
+const labelClass = "block text-[0.75rem] font-semibold tracking-[0.01em] text-green-900";
 
 const inputClass =
-  "mt-1.5 block h-10 w-full rounded-lg border border-border bg-[#F8FCFA] px-3 text-sm text-green-900 placeholder:text-brand-muted/70 transition-[border-color,background-color,box-shadow] duration-200 hover:border-green-700/35 focus:border-green-700 focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700/15 aria-[invalid=true]:border-[#B42318] aria-[invalid=true]:bg-[#FEF3F2]/40";
+  "mt-1.5 block h-11 w-full rounded-lg border border-[#D4E5DC] bg-white px-3.5 text-sm text-green-900 placeholder:text-[#7D968C] transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/12 aria-[invalid=true]:border-[#B42318] aria-[invalid=true]:bg-[#FEF3F2]/30";
 
 function FieldError({ id, message }) {
   const prefersReduced = useReducedMotion();
@@ -29,7 +30,7 @@ function FieldError({ id, message }) {
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReduced ? undefined : { opacity: 0, y: -3 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-1 text-xs font-medium text-[#B42318]"
+          className="mt-1.5 text-xs font-medium text-[#B42318]"
         >
           {message}
         </motion.p>
@@ -47,39 +48,57 @@ export function QuoteForm({ compact = false }) {
 
   const productSlug = searchParams.get("product") ?? "";
   const familySlugParam = searchParams.get("family") ?? "";
+  const industrySlugParam = searchParams.get("industry") ?? "";
+  const topicParam = searchParams.get("topic") ?? "";
   const docsRequested = searchParams.get("docs") === "1";
 
   const resolvedProduct = useMemo(
     () => (productSlug ? getProductBySlug(productSlug) : null),
     [productSlug],
   );
-  const resolvedFamily = useMemo(() => {
-    const slug = familySlugParam || resolvedProduct?.family || "";
-    return slug ? getFamilyBySlug(slug) : null;
-  }, [familySlugParam, resolvedProduct]);
+  const resolvedIndustry = useMemo(
+    () => (industrySlugParam ? getIndustryBySlug(industrySlugParam) : null),
+    [industrySlugParam],
+  );
+  const initialFamilySlug = familySlugParam || resolvedProduct?.family || "";
+
+  const [selectedFamilySlug, setSelectedFamilySlug] = useState(initialFamilySlug);
+
+  const resolvedFamily = useMemo(
+    () => (selectedFamilySlug ? getFamilyBySlug(selectedFamilySlug) : null),
+    [selectedFamilySlug],
+  );
 
   const productName = resolvedProduct
     ? getLocalized(resolvedProduct.name, lang)
     : productSlug;
   const familyName = resolvedFamily
     ? getLocalized(resolvedFamily.name, lang)
-    : familySlugParam;
+    : selectedFamilySlug;
 
-  const [values, setValues] = useState(() => ({
-    company: "",
-    contactName: "",
-    email: "",
-    application: "",
-    quantity: "",
-    unit: "t",
-    deliveryCountry: "",
-    targetDate: "",
-    docsTds: docsRequested,
-    docsSds: docsRequested,
-    docsBatch: false,
-    consent: false,
-    website: "", // honeypot
-  }));
+  const [values, setValues] = useState(() => {
+    const initialNotes = [];
+    if (resolvedIndustry && topicParam) {
+      initialNotes.push(`${getLocalized(resolvedIndustry.name, lang)} — ${topicParam}: `);
+    } else if (topicParam) {
+      initialNotes.push(`${topicParam}: `);
+    }
+    return {
+      company: "",
+      contactName: "",
+      email: "",
+      application: initialNotes.join("\n"),
+      quantity: "",
+      unit: "t",
+      deliveryCountry: "",
+      targetDate: "",
+      docsTds: docsRequested,
+      docsSds: docsRequested,
+      docsBatch: false,
+      consent: false,
+      website: "", // honeypot
+    };
+  });
 
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | submitting | success | error
@@ -163,8 +182,9 @@ export function QuoteForm({ compact = false }) {
       pageUrl: typeof window !== "undefined" ? window.location.href : "",
       product: resolvedProduct?.slug || productSlug || "",
       productName: productName || "",
-      family: resolvedFamily?.slug || familySlugParam || "",
+      family: resolvedFamily?.slug || selectedFamilySlug || "",
       familyName: familyName || "",
+      industry: resolvedIndustry?.slug || "",
       company: values.company.trim(),
       contactName: values.contactName.trim(),
       email: values.email.trim(),
@@ -233,10 +253,12 @@ export function QuoteForm({ compact = false }) {
     { key: "docsSds", short: "SDS", label: copy.form.docOptions.sds },
     {
       key: "docsBatch",
-      short: lang === "pl" ? "Wyniki dla partii" : "Batch-specific results",
+      short: lang === "pl" ? "Partia" : "Batch",
       label: copy.form.docOptions.batch,
     },
   ];
+
+  const hasPrefilledProducts = Boolean(productName);
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -284,31 +306,17 @@ export function QuoteForm({ compact = false }) {
           animate={{ opacity: 1 }}
           exit={prefersReduced ? undefined : { opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="space-y-4"
+          className="space-y-5"
         >
-          {/* Prefilled product / family context (read-only) */}
-          {(productName || familyName) && (
-            <div className="flex flex-wrap gap-x-8 gap-y-2 rounded-lg border border-border bg-green-50/70 px-4 py-3 text-sm">
-              {familyName && (
-                <div>
-                  <span className="block text-[0.6875rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
-                    {copy.form.selectedFamilyLabel}
-                  </span>
-                  <span className="mt-0.5 block font-medium text-green-900">
-                    {familyName}
-                  </span>
-                </div>
-              )}
-              {productName && (
-                <div>
-                  <span className="block text-[0.6875rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
-                    {copy.form.selectedProductLabel}
-                  </span>
-                  <span className="mt-0.5 block font-medium text-green-900">
-                    {productName}
-                  </span>
-                </div>
-              )}
+          {/* Prefilled product context */}
+          {productName && (
+            <div className="rounded-lg border border-border bg-green-50/75 px-4 py-3 text-sm">
+              <span className="block text-[0.6875rem] font-semibold tracking-[0.06em] text-green-700 uppercase">
+                {copy.form.selectedProductLabel}
+              </span>
+              <span className="mt-0.5 block font-medium text-green-900">
+                {productName}
+              </span>
             </div>
           )}
 
@@ -330,7 +338,7 @@ export function QuoteForm({ compact = false }) {
           </div>
 
           {/* Row 1: Company | Contact name */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
             <div>
               <label htmlFor={`${idPrefix}-company`} className={labelClass}>
                 {copy.form.companyLabel}{" "}
@@ -380,7 +388,7 @@ export function QuoteForm({ compact = false }) {
           </div>
 
           {/* Row 2: Business email | Delivery country */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
             <div>
               <label htmlFor={`${idPrefix}-email`} className={labelClass}>
                 {copy.form.emailLabel}{" "}
@@ -419,7 +427,57 @@ export function QuoteForm({ compact = false }) {
             </div>
           </div>
 
-          {/* Row 3: Application or product */}
+          {/* Row 3: Product family (custom chevron) | Target date */}
+          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+            {!hasPrefilledProducts && (
+              <div>
+                <label htmlFor={`${idPrefix}-family`} className={labelClass}>
+                  {copy.form.selectedFamilyLabel}
+                </label>
+                <div className="relative mt-1.5">
+                  <select
+                    id={`${idPrefix}-family`}
+                    name="family"
+                    value={selectedFamilySlug}
+                    onChange={(event) => setSelectedFamilySlug(event.target.value)}
+                    className={cn(
+                      "block h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#D4E5DC] bg-white pr-10 pl-3.5 text-sm transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/12",
+                      selectedFamilySlug ? "text-green-900" : "text-[#7D968C]",
+                    )}
+                  >
+                    <option value="" className="text-[#7D968C]">
+                      {lang === "pl" ? "Wybierz grupę (opcjonalnie)" : "Select family (optional)"}
+                    </option>
+                    {families.map((family) => (
+                      <option key={family.slug} value={family.slug} className="text-green-900">
+                        {getLocalized(family.name, lang)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-brand-muted"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className={hasPrefilledProducts ? "sm:col-span-2" : undefined}>
+              <label htmlFor={`${idPrefix}-targetDate`} className={labelClass}>
+                {copy.form.targetDateLabel}
+              </label>
+              <input
+                id={`${idPrefix}-targetDate`}
+                name="targetDate"
+                type="date"
+                value={values.targetDate}
+                onChange={handleChange("targetDate")}
+                className={cn(inputClass, "tabular-nums")}
+              />
+            </div>
+          </div>
+
+          {/* Row 4: Application or product */}
           <div>
             <label htmlFor={`${idPrefix}-application`} className={labelClass}>
               {copy.form.applicationLabel}{" "}
@@ -437,7 +495,7 @@ export function QuoteForm({ compact = false }) {
               aria-describedby={
                 errors.application ? `${idPrefix}-application-error` : undefined
               }
-              className={cn(inputClass, "h-auto resize-y py-2.5")}
+              className={cn(inputClass, "h-auto min-h-[104px] resize-y py-3 leading-relaxed")}
             />
             <FieldError
               id={`${idPrefix}-application-error`}
@@ -445,13 +503,13 @@ export function QuoteForm({ compact = false }) {
             />
           </div>
 
-          {/* Row 4: Joined Quantity + Unit | Target date */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {/* Row 5: Balanced Quantity+Unit | Documents requested (aligned at h-11!) */}
+          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
             <div>
               <label htmlFor={`${idPrefix}-quantity`} className={labelClass}>
                 {copy.form.quantityLabel}
               </label>
-              <div className="mt-1.5 flex h-10 overflow-hidden rounded-lg border border-border bg-[#F8FCFA] transition-[border-color,background-color,box-shadow] duration-200 hover:border-green-700/35 focus-within:border-green-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-green-700/15">
+              <div className="mt-1.5 flex h-11 overflow-hidden rounded-lg border border-[#D4E5DC] bg-white transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus-within:border-green-700 focus-within:ring-3 focus-within:ring-green-700/12">
                 <input
                   id={`${idPrefix}-quantity`}
                   name="quantity"
@@ -462,83 +520,75 @@ export function QuoteForm({ compact = false }) {
                   placeholder={copy.form.quantityPlaceholder}
                   value={values.quantity}
                   onChange={handleChange("quantity")}
-                  className="w-full min-w-0 bg-transparent px-3 text-sm tabular-nums text-green-900 placeholder:text-brand-muted/70 focus:outline-none"
+                  className="w-full min-w-0 bg-transparent px-3.5 text-sm tabular-nums text-green-900 placeholder:text-[#7D968C] focus:outline-none"
                 />
-                <span aria-hidden="true" className="my-2 w-px bg-border" />
-                <label htmlFor={`${idPrefix}-unit`} className="sr-only">
-                  {copy.form.unitLabel}
-                </label>
-                <select
-                  id={`${idPrefix}-unit`}
-                  name="unit"
-                  value={values.unit}
-                  onChange={handleChange("unit")}
-                  className="w-20 shrink-0 cursor-pointer bg-transparent px-2 text-sm font-medium text-green-900 focus:outline-none"
-                >
-                  <option value="kg">{copy.form.units.kg}</option>
-                  <option value="t">{copy.form.units.t}</option>
-                  <option value="L">{copy.form.units.L}</option>
-                  <option value="m3">{copy.form.units.m3}</option>
-                  <option value="other">{copy.form.units.other}</option>
-                </select>
+                <span aria-hidden="true" className="my-2.5 w-px bg-[#D4E5DC]" />
+                <div className="relative flex w-22 shrink-0 items-center bg-[#F8FCFA]">
+                  <label htmlFor={`${idPrefix}-unit`} className="sr-only">
+                    {copy.form.unitLabel}
+                  </label>
+                  <select
+                    id={`${idPrefix}-unit`}
+                    name="unit"
+                    value={values.unit}
+                    onChange={handleChange("unit")}
+                    className="h-full w-full cursor-pointer appearance-none bg-transparent pr-7 pl-3 text-sm font-medium text-green-900 focus:outline-none"
+                  >
+                    <option value="kg">{copy.form.units.kg}</option>
+                    <option value="t">{copy.form.units.t}</option>
+                    <option value="L">{copy.form.units.L}</option>
+                    <option value="m3">{copy.form.units.m3}</option>
+                    <option value="other">{copy.form.units.other}</option>
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-2.5 size-3.5 text-brand-muted"
+                  />
+                </div>
               </div>
             </div>
 
-            <div>
-              <label htmlFor={`${idPrefix}-targetDate`} className={labelClass}>
-                {copy.form.targetDateLabel}
-              </label>
-              <input
-                id={`${idPrefix}-targetDate`}
-                name="targetDate"
-                type="date"
-                value={values.targetDate}
-                onChange={handleChange("targetDate")}
-                className={cn(inputClass, "tabular-nums")}
-              />
-            </div>
-          </div>
-
-          {/* Row 5: Minimal single-row document toggles (zero nested boxes) */}
-          <fieldset className="pt-1">
-            <legend className={labelClass}>{copy.form.documentsLegend}</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {docChips.map((item) => {
-                const checked = values[item.key];
-                return (
-                  <label
-                    key={item.key}
-                    title={item.label}
-                    className={cn(
-                      "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors duration-200 select-none focus-within:ring-2 focus-within:ring-green-700/20",
-                      checked
-                        ? "border-green-700/45 bg-green-100/80 text-green-900"
-                        : "border-border bg-white text-brand-muted hover:border-green-700/35 hover:text-green-900",
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={handleChange(item.key)}
-                      className="sr-only"
-                    />
-                    <span
-                      aria-hidden="true"
+            <fieldset>
+              <legend className={labelClass}>{copy.form.documentsLegend}</legend>
+              <div className="mt-1.5 flex h-11 flex-wrap items-center gap-2 sm:flex-nowrap">
+                {docChips.map((item) => {
+                  const checked = values[item.key];
+                  return (
+                    <label
+                      key={item.key}
+                      title={item.label}
                       className={cn(
-                        "inline-flex size-3.5 items-center justify-center rounded border transition-colors",
+                        "inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 select-none focus-within:ring-2 focus-within:ring-green-700/20",
                         checked
-                          ? "border-green-700 bg-green-700 text-white"
-                          : "border-border bg-white",
+                          ? "border-green-700 bg-green-50 text-green-900"
+                          : "border-[#D4E5DC] bg-white text-brand-muted hover:border-[#8FBBA7] hover:text-green-900",
                       )}
                     >
-                      {checked && <Check className="size-2.5" strokeWidth={3} />}
-                    </span>
-                    <span>{item.short}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        aria-label={item.label}
+                        onChange={handleChange(item.key)}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "inline-flex size-3.5 shrink-0 items-center justify-center rounded border transition-colors",
+                          checked
+                            ? "border-green-700 bg-green-700 text-white"
+                            : "border-[#B8CEC4] bg-white",
+                        )}
+                      >
+                        {checked && <Check className="size-2.5" strokeWidth={3} />}
+                      </span>
+                      <span>{item.short}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
 
           {/* Live error banner */}
           <div aria-live="polite">
@@ -573,10 +623,10 @@ export function QuoteForm({ compact = false }) {
             </AnimatePresence>
           </div>
 
-          {/* Hairline footer: GDPR consent left + StatefulButton right */}
-          <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-md">
-              <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-brand-muted">
+          {/* Balanced footer: GDPR consent left + Submit button right */}
+          <div className="flex flex-col gap-4 border-t border-[#E3EFE9] pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div className="min-w-0 flex-1">
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-brand-muted">
                 <input
                   id={`${idPrefix}-consent`}
                   name="consent"
@@ -588,7 +638,7 @@ export function QuoteForm({ compact = false }) {
                   aria-describedby={
                     errors.consent ? `${idPrefix}-consent-error` : undefined
                   }
-                  className="mt-0.5 size-3.5 shrink-0 rounded border-border accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                  className="mt-0.5 size-4 shrink-0 rounded border-[#B8CEC4] accent-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                 />
                 <span>
                   {copy.form.consentPrefix}{" "}
@@ -613,7 +663,7 @@ export function QuoteForm({ compact = false }) {
               submittingLabel={copy.form.submitting}
               successLabel={copy.form.successTitle}
               errorLabel={copy.form.submit}
-              className="h-10 shrink-0 rounded-lg px-5 text-sm"
+              className="h-11 shrink-0 rounded-lg px-7 text-sm font-semibold"
             />
           </div>
         </motion.form>
