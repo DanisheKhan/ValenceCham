@@ -25,18 +25,13 @@ import { MoleculeVisual } from "@/components/ui/MoleculeVisual";
 import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
 import { DocumentationFlow } from "@/components/visuals/DocumentationFlow";
+import { PolandHubBand } from "@/components/visuals/PolandHubBand";
 import { QuoteForm } from "@/components/forms/QuoteForm";
 
 // Lazy-load Three.js + GSAP ScrollTrigger so initial HTML/CSS paints instantly
 const MoleculeScene3D = lazy(() =>
   import("@/components/three/MoleculeScene3D").then((m) => ({
     default: m.MoleculeScene3D,
-  })),
-);
-
-const PolandHubVisual = lazy(() =>
-  import("@/components/three/PolandHubVisual").then((m) => ({
-    default: m.PolandHubVisual,
   })),
 );
 
@@ -354,57 +349,33 @@ export function Home() {
         </Reveal>
       </Section>
 
-      {/* 5. Manufacturing readiness band with interactive 3D Poland hub globe */}
-      <Section tone="tint" bordered ariaLabelledBy="home-poland-heading">
-        <Reveal>
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
-                {latestMilestone ? copy.home.updateEyebrow : copy.home.polandEyebrow}
-              </p>
-              <h2
-                id="home-poland-heading"
-                className="mt-2 text-2xl font-semibold tracking-[-0.026em] text-green-900 sm:text-3xl"
-              >
-                {latestMilestone
-                  ? getLocalized(latestMilestone.title, lang)
-                  : copy.home.polandTeaserHeading}
-              </h2>
-              {latestMilestone?.date && (
-                <p className="mt-1 text-xs font-medium tabular-nums text-brand-muted">
-                  {latestMilestone.date}
-                </p>
-              )}
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-brand-muted sm:text-base">
-                {latestMilestone
-                  ? getLocalized(latestMilestone.summary, lang)
-                  : copy.home.polandTeaserBody}
-              </p>
-              <div className="mt-6">
-                <Button
-                  to={localePath(lang, "/company#manufacturing")}
-                  variant="secondary"
-                  size="md"
-                  className="rounded-full px-6"
-                >
-                  {copy.home.polandTeaserCta}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <Suspense
-                fallback={
-                  <div className="h-60 rounded-2xl border border-border bg-green-50/60" />
-                }
-              >
-                <PolandHubVisual />
-              </Suspense>
-            </div>
-          </div>
-        </Reveal>
-      </Section>
+      {/* 5. Full-section Manufacturing readiness showcase with oversized interactive Europe & Poland globe */}
+      <PolandHubBand
+        headingId="home-poland-heading"
+        eyebrow={latestMilestone ? copy.home.updateEyebrow : copy.home.polandEyebrow}
+        heading={
+          latestMilestone
+            ? getLocalized(latestMilestone.title, lang)
+            : copy.home.polandTeaserHeading
+        }
+        date={latestMilestone?.date}
+        body={
+          latestMilestone
+            ? getLocalized(latestMilestone.summary, lang)
+            : copy.home.polandTeaserBody
+        }
+        cta={
+          <Button
+            to={localePath(lang, "/company#manufacturing")}
+            variant="secondary"
+            size="md"
+            className="rounded-full px-6"
+          >
+            {copy.home.polandTeaserCta}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        }
+      />
 
       {/* 6. Direct enquiry split */}
       <Section tone="white" bordered ariaLabelledBy="home-contact-heading">

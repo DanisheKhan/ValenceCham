@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { company } from "@/data/company";
@@ -16,13 +16,8 @@ import { ImageSlot } from "@/components/ui/ImageSlot";
 import { DocsList } from "@/components/products/DocsList";
 import { PortfolioBars } from "@/components/visuals/PortfolioBars";
 import { DocumentationFlow } from "@/components/visuals/DocumentationFlow";
+import { PolandHubBand } from "@/components/visuals/PolandHubBand";
 import { Reveal } from "@/components/ui/Reveal";
-
-const PolandHubVisual = lazy(() =>
-  import("@/components/three/PolandHubVisual").then((m) => ({
-    default: m.PolandHubVisual,
-  })),
-);
 
 function FocusGlyph({ type }) {
   return (
@@ -392,60 +387,32 @@ export function Company() {
         </div>
       </Section>
 
-      {/* Consolidated Manufacturing section — Our plans for Poland */}
-      <Section
+      {/* Consolidated Manufacturing full-section showcase — Our plans for Poland */}
+      <PolandHubBand
         id="manufacturing"
-        tone="tint"
-        bordered
-        spacing="default"
-        className="scroll-mt-20"
-        ariaLabelledBy="manufacturing-heading"
-      >
-        <Reveal>
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
-                {copy.nav.manufacturing}
-              </p>
-              <h2
-                id="manufacturing-heading"
-                className="mt-2.5 text-2xl font-semibold tracking-[-0.026em] text-green-900 sm:text-3xl"
-              >
-                {copy.manufacturing.heading}
-              </h2>
-              {manufacturing.showPlans !== false && (
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-brand-muted sm:text-base">
-                  {copy.manufacturing.body}
-                </p>
-              )}
-            </div>
-            <div className="lg:col-span-5">
-              <Suspense
-                fallback={
-                  <div className="h-60 rounded-2xl border border-border bg-green-50/60" />
-                }
-              >
-                <PolandHubVisual />
-              </Suspense>
-            </div>
-          </div>
+        headingId="manufacturing-heading"
+        eyebrow={copy.nav.manufacturing}
+        heading={copy.manufacturing.heading}
+        body={manufacturing.showPlans !== false ? copy.manufacturing.body : undefined}
+        afterContent={
+          <>
+            <ManufacturingFacts data={manufacturing} />
 
-          <ManufacturingFacts data={manufacturing} />
-
-          {hasImages && (
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {manufacturing.images.map((image, idx) => (
-                <ImageSlot
-                  key={image.src ?? idx}
-                  src={image.src}
-                  alt={getLocalized(image.alt, lang)}
-                  caption={getLocalized(image.caption, lang)}
-                />
-              ))}
-            </div>
-          )}
-        </Reveal>
-      </Section>
+            {hasImages && (
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {manufacturing.images.map((image, idx) => (
+                  <ImageSlot
+                    key={image.src ?? idx}
+                    src={image.src}
+                    alt={getLocalized(image.alt, lang)}
+                    caption={getLocalized(image.caption, lang)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        }
+      />
 
       {/* Consolidated Quality & Documents section */}
       <Section
