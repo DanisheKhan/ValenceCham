@@ -20,11 +20,11 @@ export function NotFound() {
           <p className="mt-4 text-base leading-relaxed text-brand-muted">
             {copy.notFound.body}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button to={localePath(lang)} variant="primary">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button to={localePath(lang)} variant="primary" className="w-full sm:w-auto">
               {copy.notFound.homeCta}
             </Button>
-            <Button to={localePath(lang, "/products")} variant="secondary">
+            <Button to={localePath(lang, "/products")} variant="secondary" className="w-full sm:w-auto">
               {copy.notFound.productsCta}
             </Button>
           </div>

@@ -32,7 +32,7 @@ export function InfiniteMovingCards({
     <div
       style={{ "--vc-marquee-duration": `${durationSeconds}s` }}
       className={cn(
-        "group relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]",
+        "group relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] sm:[-webkit-mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]",
         className,
       )}
     >
@@ -61,7 +61,7 @@ function MarqueeChip({ item, tabIndex }) {
     <Link
       to={item.to}
       tabIndex={tabIndex}
-      className="group/chip inline-flex items-center gap-2.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-medium whitespace-nowrap text-green-900 transition-[border-color,background-color,color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-green-700/40 hover:bg-green-50 hover:text-green-700 hover:shadow-[0_6px_16px_-10px_rgba(15,107,79,0.26)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+      className="group/chip inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-green-900 transition-[border-color,background-color,color,box-shadow,transform] duration-200 hover:-translate-y-px hover:border-green-700/40 hover:bg-green-50 hover:text-green-700 hover:shadow-[0_6px_16px_-10px_rgba(15,107,79,0.26)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:gap-2.5 sm:px-4 sm:py-2"
     >
       <span
         aria-hidden="true"

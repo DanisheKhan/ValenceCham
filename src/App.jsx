@@ -38,23 +38,14 @@ function RouteFallback() {
         <div className="vc-route-loader h-full w-2/5 bg-gradient-to-r from-transparent via-green-700 to-mint" />
       </div>
       <div className="flex min-h-[50svh] items-center justify-center">
-        <svg
-          width="34"
-          height="34"
-          viewBox="0 0 32 32"
-          fill="none"
-          className="animate-pulse opacity-45"
-        >
-          <path
-            d="M16 5 L27 25 L5 25 Z"
-            stroke="#0F6B4F"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <circle cx="16" cy="5" r="2.8" fill="#0F6B4F" />
-          <circle cx="27" cy="25" r="2.8" fill="#73E4BF" />
-          <circle cx="5" cy="25" r="2.8" fill="#73E4BF" />
-        </svg>
+        <img
+          src="/logo-mark.png"
+          alt=""
+          width={449}
+          height={411}
+          aria-hidden="true"
+          className="h-9 w-auto animate-pulse opacity-55 object-contain"
+        />
       </div>
     </div>
   );

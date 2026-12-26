@@ -25,15 +25,15 @@ export function Contact() {
       />
 
       <Section tone="white" spacing="tight">
-        <div className="grid grid-cols-1 gap-10 pb-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 pb-8 sm:gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <div className="rounded-2xl border border-[#D4E5DC] bg-white p-6 shadow-[0_1px_3px_rgba(18,51,43,0.04),0_14px_34px_-22px_rgba(15,107,79,0.16)] sm:p-8">
+            <div className="rounded-2xl border border-[#D4E5DC] bg-white p-4 shadow-[0_1px_3px_rgba(18,51,43,0.04),0_14px_34px_-22px_rgba(15,107,79,0.16)] sm:p-8">
               <QuoteForm key={search} />
             </div>
           </div>
 
           <aside className="space-y-5 lg:col-span-4">
-            <InteractiveCard className="rounded-2xl p-6">
+            <InteractiveCard className="rounded-2xl p-5 sm:p-6">
               <h2 className="text-xs font-semibold tracking-[0.1em] text-green-700 uppercase">
                 {lang === "pl" ? "Co warto zawrzeć w zapytaniu" : "Helpful to include"}
               </h2>
@@ -63,7 +63,7 @@ export function Contact() {
               </ul>
             </InteractiveCard>
 
-            <InteractiveCard className="rounded-2xl p-6">
+            <InteractiveCard className="rounded-2xl p-5 sm:p-6">
               <h2 className="text-xs font-semibold tracking-[0.1em] text-green-700 uppercase">
                 {copy.contact.detailsHeading}
               </h2>
@@ -100,7 +100,7 @@ export function Contact() {
                     <div className="mt-0.5 flex items-center justify-between gap-2">
                       <a
                         href={`mailto:${company.email}`}
-                        className="truncate font-medium text-green-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                        className="min-w-0 break-all font-medium text-green-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                       >
                         {company.email}
                       </a>

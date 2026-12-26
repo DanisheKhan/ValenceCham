@@ -33,7 +33,7 @@ export function Privacy() {
                   <>
                     <a
                       href={`mailto:${company.email}`}
-                      className="font-medium text-green-700 underline underline-offset-4 hover:text-green-800"
+                      className="break-all font-medium text-green-700 underline underline-offset-4 hover:text-green-800"
                     >
                       {company.email}
                     </a>

@@ -39,7 +39,7 @@ export function Footer() {
 
   return (
     <footer className="bg-green-900 text-white">
-      <div className="mx-auto max-w-[1200px] px-5 pt-10 pb-8 sm:px-6 md:pt-12 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 pt-10 pb-8 sm:px-6 md:pt-12 lg:px-8">
         {/* 1. Compact CTA bar */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
@@ -59,10 +59,10 @@ export function Footer() {
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to={localePath(lang, "/contact")}
-              className="vc-cta-sheen group inline-flex h-10 items-center gap-2 rounded-full bg-mint px-5 text-sm font-semibold text-green-900 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+              className="vc-cta-sheen group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-mint px-5 text-sm font-semibold text-green-900 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:h-10 sm:w-auto"
             >
               <span>{copy.nav.requestQuote}</span>
               <ArrowRight
@@ -72,7 +72,7 @@ export function Footer() {
             </Link>
             <Link
               to={localePath(lang, "/products")}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/22 px-5 text-sm font-medium text-white/90 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-white/22 px-5 text-sm font-medium text-white/90 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:h-10 sm:w-auto"
             >
               {lang === "pl"
                 ? `Katalog (${totalProducts})`
@@ -105,7 +105,7 @@ export function Footer() {
               to={localePath(lang)}
               className="inline-flex rounded-md py-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mint"
             >
-              <BrandLogo variant="dark" />
+              <BrandLogo variant="dark" stacked />
             </Link>
             <p className="mt-3.5 max-w-[240px] text-sm leading-relaxed text-white/70">
               {copy.footer.tagline}
@@ -183,12 +183,12 @@ export function Footer() {
               </div>
 
               <div className="space-y-1.5 pt-2">
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <a
                     href={`mailto:${company.email}`}
-                    className="inline-flex items-center gap-1 text-sm font-medium text-mint transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+                    className="inline-flex min-w-0 items-center gap-1 break-all text-sm font-medium text-mint transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
                   >
-                    <span>{company.email}</span>
+                    <span className="min-w-0">{company.email}</span>
                     <ArrowUpRight className="size-3.5 shrink-0 opacity-75" aria-hidden="true" />
                   </a>
                   <CopyButton
@@ -196,7 +196,7 @@ export function Footer() {
                     value={company.email}
                     label={lang === "pl" ? "Kopiuj email" : "Copy email"}
                     copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                    className="size-5 opacity-60 hover:opacity-100"
+                    className="size-7 opacity-70 hover:opacity-100 sm:size-5 sm:opacity-60"
                   />
                 </div>
 
@@ -212,7 +212,7 @@ export function Footer() {
                     value={company.phone}
                     label={lang === "pl" ? "Kopiuj telefon" : "Copy phone"}
                     copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                    className="size-5 opacity-60 hover:opacity-100"
+                    className="size-7 opacity-70 hover:opacity-100 sm:size-5 sm:opacity-60"
                   />
                 </div>
               </div>
@@ -232,7 +232,7 @@ export function Footer() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
             <div className="[&_a]:text-white/60 [&_a:hover]:text-mint [&_span[aria-current]]:text-white [&_span[aria-hidden]]:text-white/25">
               <LanguageSwitch />
             </div>
@@ -240,7 +240,7 @@ export function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label={lang === "pl" ? "Wróć na górę" : "Back to top"}
-              className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-white/80 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+              className="group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:min-h-0 sm:px-3 sm:py-1"
             >
               <ArrowUp
                 className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
@@ -258,7 +258,7 @@ export function Footer() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.6, ease: EASE }}
-          className="mt-6 select-none overflow-hidden text-center text-[clamp(2.6rem,10.5vw,7.75rem)] font-bold leading-[0.84] tracking-[0.06em] whitespace-nowrap text-white/[0.045]"
+          className="mt-6 select-none overflow-hidden text-center text-[clamp(1.65rem,9.6vw,7.75rem)] font-bold leading-[0.86] tracking-[0.06em] whitespace-nowrap text-white/[0.045]"
         >
           VALENCE CHEM
         </motion.p>

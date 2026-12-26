@@ -442,6 +442,8 @@ export function PolandHubVisual({
     renderedLng: NaN,
     renderedLat: NaN,
     dragging: false,
+    dragPointerType: "mouse",
+    dragConfirmed: false,
     dragStartX: 0,
     dragStartY: 0,
     dragStartLng: DEFAULT_CENTER.lng,
@@ -1136,12 +1138,16 @@ export function PolandHubVisual({
   const onPointerDown = useCallback((e) => {
     const s = stateRef.current;
     s.dragging = true;
+    s.dragPointerType = e.pointerType || "mouse";
+    s.dragConfirmed = s.dragPointerType === "mouse";
     s.dragStartX = e.clientX;
     s.dragStartY = e.clientY;
     s.dragStartLng = s.targetLng;
     s.dragStartLat = s.targetLat;
-    setIsDragging(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (s.dragConfirmed) {
+      setIsDragging(true);
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
     stageRef.current?.__vcWake?.();
   }, []);
 
@@ -1151,6 +1157,16 @@ export function PolandHubVisual({
       if (s.dragging) {
         const dx = e.clientX - s.dragStartX;
         const dy = e.clientY - s.dragStartY;
+        if (!s.dragConfirmed && s.dragPointerType !== "mouse") {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          if (Math.abs(dy) > Math.abs(dx)) {
+            s.dragging = false;
+            setIsDragging(false);
+            return;
+          }
+          s.dragConfirmed = true;
+          setIsDragging(true);
+        }
         s.targetLng = clamp(
           s.dragStartLng - dx * 0.28,
           ORBIT_LIMITS.minLng,
@@ -1178,7 +1194,9 @@ export function PolandHubVisual({
     if (!s.dragging) return;
     s.dragging = false;
     setIsDragging(false);
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    if (e.pointerType === "mouse" && e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    }
   }, []);
 
   const onPointerLeave = useCallback(() => {
@@ -1195,18 +1213,18 @@ export function PolandHubVisual({
     return (
       <div className={`relative w-full ${className}`}>
         {/* Floating minimal top-right orbit control */}
-        <div className="pointer-events-none absolute top-2 right-2 z-10 flex items-center gap-2 sm:top-4 sm:right-4">
+        <div className="pointer-events-none absolute top-1 right-1 z-10 flex items-center gap-2 sm:top-4 sm:right-4">
           {userMoved ? (
             <button
               type="button"
               onClick={handleReset}
-              className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-green-700/20 bg-white/95 px-3 py-1 text-[0.7rem] font-medium text-green-900 shadow-[0_6px_18px_-10px_rgba(18,51,43,0.2)] transition-colors hover:border-green-700/45 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+              className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-green-700/20 bg-white/95 px-2.5 py-1 text-[0.65rem] font-medium text-green-900 shadow-[0_6px_18px_-10px_rgba(18,51,43,0.2)] transition-colors hover:border-green-700/45 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:px-3 sm:text-[0.7rem]"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
               {lang === "pl" ? "Resetuj widok" : "Reset view"}
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-white/90 px-3 py-1 text-[0.68rem] font-medium text-brand-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-white/90 px-2.5 py-0.5 text-[0.625rem] font-medium text-brand-muted sm:px-3 sm:py-1 sm:text-[0.68rem]">
               <span className="size-1.5 rounded-full bg-mint" aria-hidden="true" />
               {lang === "pl" ? "Przeciągnij, aby obrócić" : "Drag to explore"}
             </span>
@@ -1221,7 +1239,7 @@ export function PolandHubVisual({
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onPointerLeave={onPointerLeave}
-          className={`relative h-[380px] w-full touch-none select-none overflow-visible sm:h-[480px] lg:h-[580px] xl:h-[630px] ${
+          className={`relative h-[300px] w-full touch-pan-y select-none overflow-visible sm:h-[460px] lg:h-[580px] lg:touch-none xl:h-[630px] ${
             isDragging
               ? "cursor-grabbing"
               : hoveredRegion
@@ -1243,7 +1261,7 @@ export function PolandHubVisual({
           />
 
           {/* Subtle bottom-right ring scale legend */}
-          <div className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex items-center gap-2 rounded-full border border-border/75 bg-white/90 px-3 py-1 text-[0.65rem] font-medium text-brand-muted sm:right-4 sm:bottom-4">
+          <div className="pointer-events-none absolute right-1 bottom-1 z-10 inline-flex items-center gap-1.5 rounded-full border border-border/75 bg-white/90 px-2.5 py-0.5 text-[0.6rem] font-medium text-brand-muted sm:right-4 sm:bottom-4 sm:gap-2 sm:px-3 sm:py-1 sm:text-[0.65rem]">
             <span
               className="h-0 w-3 border-t border-dashed border-green-700/60"
               aria-hidden="true"
@@ -1308,7 +1326,7 @@ export function PolandHubVisual({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onPointerLeave={onPointerLeave}
-        className={`relative h-[290px] w-full touch-none select-none overflow-hidden bg-[radial-gradient(circle_at_50%_46%,#F2FBF6_0%,#FAFDFC_58%,#FFFFFF_100%)] sm:h-[320px] ${
+        className={`relative h-[260px] w-full touch-pan-y select-none overflow-hidden bg-[radial-gradient(circle_at_50%_46%,#F2FBF6_0%,#FAFDFC_58%,#FFFFFF_100%)] sm:h-[320px] lg:touch-none ${
           isDragging
             ? "cursor-grabbing"
             : hoveredRegion

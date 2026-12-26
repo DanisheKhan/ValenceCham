@@ -3,6 +3,7 @@ import { ArrowRight, FileCheck2, FlaskConical, MapPinCheck } from "lucide-react"
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
+import { MobileCardMarquee } from "@/components/ui/MobileCardMarquee";
 
 /**
  * Distinct executive "How we work" band exclusive to Home.jsx.
@@ -92,7 +93,46 @@ export function SupplyStandardsBand() {
         </div>
       </Reveal>
 
-      <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+      {/* Mobile: infinite horizontal card strip */}
+      <Reveal delay={0.06} className="mt-7 md:hidden">
+        <MobileCardMarquee
+          items={pillars.map((p) => ({ ...p, key: p.num }))}
+          durationSeconds={30}
+          direction="right"
+          cardClassName="w-[264px]"
+          renderItem={(pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <article className="flex h-full flex-col justify-between rounded-2xl border border-border bg-green-50/45 p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-white text-green-700 shadow-[0_2px_8px_-4px_rgba(18,51,43,0.12)]">
+                      <Icon className="size-[1.05rem]" aria-hidden="true" />
+                    </span>
+                    <span className="tabular-nums text-[0.7rem] font-semibold tracking-[0.08em] text-brand-muted/75">
+                      {pillar.num}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold leading-snug tracking-[-0.018em] text-green-900">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-brand-muted">
+                    {pillar.body}
+                  </p>
+                </div>
+                <div className="mt-5 border-t border-border/80 pt-3.5">
+                  <span className="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-[0.68rem] font-semibold text-green-700 ring-1 ring-inset ring-border">
+                    {pillar.meta}
+                  </span>
+                </div>
+              </article>
+            );
+          }}
+        />
+      </Reveal>
+
+      {/* Desktop: 3-column grid */}
+      <div className="mt-10 hidden gap-5 md:grid md:grid-cols-3">
         {pillars.map((pillar, idx) => {
           const Icon = pillar.icon;
           return (

@@ -82,7 +82,7 @@ export function DocsList({ documents, heading }) {
                       href={doc.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-green-700 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                      className="inline-flex min-h-9 shrink-0 items-center gap-1 self-start text-sm font-medium text-green-700 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:min-h-0 sm:self-center"
                     >
                       {copy.qualityDocs.downloadLabel}
                       <ArrowUpRight className="size-3.5" aria-hidden="true" />

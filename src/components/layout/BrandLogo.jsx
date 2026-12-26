@@ -1,36 +1,41 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Crisp inline SVG molecule-triangle mark + wordmark.
- * Eliminates failing 404 image requests to unbundled /logo*.png assets.
+ * Uses the official Valence Chem mark cropped from public/logo.png
+ * paired with crisp typography for razor-sharp rendering at navbar sizes.
+ * Pass `stacked` on spacious dark surfaces (e.g., footer) to render public/logo.png directly.
  */
-export function BrandLogo({ variant = "light", className }) {
+export function BrandLogo({ variant = "light", stacked = false, className }) {
   const isFooter = variant === "dark";
+
+  if (stacked) {
+    return (
+      <img
+        src="/logo.png"
+        alt="Valence Chem"
+        width={815}
+        height={750}
+        className={cn(
+          "h-20 w-auto select-none object-contain transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]",
+          className,
+        )}
+      />
+    );
+  }
 
   return (
     <span className={cn("group/logo inline-flex items-center gap-2.5", className)}>
-      <svg
-        width="26"
-        height="26"
-        viewBox="0 0 32 32"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
+      <img
+        src="/logo-mark.png"
+        alt=""
+        width={449}
+        height={411}
         aria-hidden="true"
-        className="shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/logo:rotate-[12deg]"
-      >
-        <path
-          d="M16 5 L27 25 L5 25 Z"
-          stroke={isFooter ? "#73E4BF" : "#0F6B4F"}
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        <circle cx="16" cy="5" r="3.2" fill={isFooter ? "#73E4BF" : "#0F6B4F"} />
-        <circle cx="27" cy="25" r="3.2" fill={isFooter ? "#FFFFFF" : "#73E4BF"} />
-        <circle cx="5" cy="25" r="3.2" fill={isFooter ? "#FFFFFF" : "#73E4BF"} />
-      </svg>
+        className="h-7 w-auto shrink-0 select-none object-contain transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/logo:scale-105 sm:h-8"
+      />
       <span
         className={cn(
-          "text-sm font-bold tracking-[0.14em] uppercase",
+          "whitespace-nowrap text-[0.8125rem] font-bold tracking-[0.11em] uppercase sm:text-sm sm:tracking-[0.14em]",
           isFooter ? "text-white" : "text-green-900",
         )}
       >

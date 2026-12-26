@@ -83,9 +83,9 @@ export function PolandHubBand({
         }}
       />
 
-      <div className="relative mx-auto w-full max-w-[1280px] px-5 py-16 sm:px-6 md:py-20 lg:px-8 lg:py-20">
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 py-12 sm:px-6 sm:py-16 md:py-20 lg:px-8">
         <Reveal>
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-8">
             {/* Editorial left column */}
             <div className="relative z-10 lg:col-span-5">
               <p className="inline-flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
@@ -94,7 +94,7 @@ export function PolandHubBand({
               </p>
               <h2
                 id={headingId}
-                className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-green-900 sm:text-4xl lg:text-[2.65rem] lg:leading-[1.08]"
+                className="mt-3 text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.028em] text-green-900 sm:text-4xl lg:text-[2.65rem] lg:leading-[1.08]"
               >
                 {heading}
               </h2>
@@ -153,7 +153,7 @@ export function PolandHubBand({
                         }
                         aria-pressed={isActive}
                         className={cn(
-                          "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[0.72rem] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
+                          "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:py-1 sm:text-[0.72rem]",
                           isActive
                             ? "border-green-700/45 bg-green-700 text-white shadow-[0_6px_16px_-8px_rgba(15,107,79,0.55)]"
                             : "border-green-900/12 bg-white/75 text-green-900 hover:border-green-700/35 hover:bg-white",
@@ -176,14 +176,14 @@ export function PolandHubBand({
                 </div>
               </div>
 
-              {cta && <div className="mt-7">{cta}</div>}
+              {cta && <div className="mt-6 flex sm:mt-7 [&>*]:w-full sm:[&>*]:w-auto">{cta}</div>}
             </div>
 
             {/* Oversized borderless globe stage */}
             <div className="lg:col-span-7 lg:-mr-6 xl:-mr-12">
               <Suspense
                 fallback={
-                  <div className="flex h-[380px] items-center justify-center sm:h-[480px] lg:h-[580px] xl:h-[630px]">
+                  <div className="flex h-[300px] items-center justify-center sm:h-[460px] lg:h-[580px] xl:h-[630px]">
                     <div className="aspect-square h-[82%] rounded-full border border-border/70 bg-white/50" />
                   </div>
                 }

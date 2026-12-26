@@ -16,7 +16,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const labelClass = "block text-[0.75rem] font-semibold tracking-[0.01em] text-green-900";
 
 const inputClass =
-  "mt-1.5 block h-11 w-full rounded-lg border border-[#D4E5DC] bg-white px-3.5 text-sm text-green-900 placeholder:text-[#7D968C] transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/12 aria-[invalid=true]:border-[#B42318] aria-[invalid=true]:bg-[#FEF3F2]/30";
+  "mt-1.5 block h-11 w-full min-w-0 max-w-full rounded-lg border border-[#D4E5DC] bg-white px-3.5 text-base text-green-900 placeholder:text-[#7D968C] transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/12 aria-[invalid=true]:border-[#B42318] aria-[invalid=true]:bg-[#FEF3F2]/30 sm:text-sm";
 
 function FieldError({ id, message }) {
   const prefersReduced = useReducedMotion();
@@ -441,7 +441,7 @@ export function QuoteForm({ compact = false }) {
                     value={selectedFamilySlug}
                     onChange={(event) => setSelectedFamilySlug(event.target.value)}
                     className={cn(
-                      "block h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#D4E5DC] bg-white pr-10 pl-3.5 text-sm transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/12",
+                      "block h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#D4E5DC] bg-white pr-10 pl-3.5 text-base transition-[border-color,box-shadow] duration-200 hover:border-[#8FBBA7] focus:border-green-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-green-700/12 sm:text-sm",
                       selectedFamilySlug ? "text-green-900" : "text-[#7D968C]",
                     )}
                   >
@@ -520,7 +520,7 @@ export function QuoteForm({ compact = false }) {
                   placeholder={copy.form.quantityPlaceholder}
                   value={values.quantity}
                   onChange={handleChange("quantity")}
-                  className="w-full min-w-0 bg-transparent px-3.5 text-sm tabular-nums text-green-900 placeholder:text-[#7D968C] focus:outline-none"
+                  className="w-full min-w-0 bg-transparent px-3.5 text-base tabular-nums text-green-900 placeholder:text-[#7D968C] focus:outline-none sm:text-sm"
                 />
                 <span aria-hidden="true" className="my-2.5 w-px bg-[#D4E5DC]" />
                 <div className="relative flex w-22 shrink-0 items-center bg-[#F8FCFA]">
@@ -532,7 +532,7 @@ export function QuoteForm({ compact = false }) {
                     name="unit"
                     value={values.unit}
                     onChange={handleChange("unit")}
-                    className="h-full w-full cursor-pointer appearance-none bg-transparent pr-7 pl-3 text-sm font-medium text-green-900 focus:outline-none"
+                    className="h-full w-full cursor-pointer appearance-none bg-transparent pr-7 pl-3 text-base font-medium text-green-900 focus:outline-none sm:text-sm"
                   >
                     <option value="kg">{copy.form.units.kg}</option>
                     <option value="t">{copy.form.units.t}</option>
@@ -550,7 +550,7 @@ export function QuoteForm({ compact = false }) {
 
             <fieldset>
               <legend className={labelClass}>{copy.form.documentsLegend}</legend>
-              <div className="mt-1.5 flex h-11 flex-wrap items-center gap-2 sm:flex-nowrap">
+              <div className="mt-1.5 flex min-h-11 flex-wrap items-center gap-2 sm:h-11 sm:flex-nowrap">
                 {docChips.map((item) => {
                   const checked = values[item.key];
                   return (
@@ -558,7 +558,7 @@ export function QuoteForm({ compact = false }) {
                       key={item.key}
                       title={item.label}
                       className={cn(
-                        "inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 select-none focus-within:ring-2 focus-within:ring-green-700/20",
+                        "inline-flex min-h-11 flex-1 basis-[calc(33.333%-0.375rem)] cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 select-none focus-within:ring-2 focus-within:ring-green-700/20",
                         checked
                           ? "border-green-700 bg-green-50 text-green-900"
                           : "border-[#D4E5DC] bg-white text-brand-muted hover:border-[#8FBBA7] hover:text-green-900",
@@ -663,7 +663,7 @@ export function QuoteForm({ compact = false }) {
               submittingLabel={copy.form.submitting}
               successLabel={copy.form.successTitle}
               errorLabel={copy.form.submit}
-              className="h-11 shrink-0 rounded-lg px-7 text-sm font-semibold"
+              className="h-11 w-full shrink-0 rounded-lg px-7 text-sm font-semibold sm:w-auto"
             />
           </div>
         </motion.form>

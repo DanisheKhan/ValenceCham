@@ -5,7 +5,7 @@ import { getLocalized, hasValue } from "@/lib/visibility";
 import { useLang } from "@/i18n";
 import { InteractiveCard } from "@/components/ui/InteractiveCard";
 
-export function ProductCard({ product, showFamily = false, familyName }) {
+export function ProductCard({ product, showFamily = false, familyName, tabIndex }) {
   const lang = useLang();
   const href = getProductPath(lang, product);
 
@@ -13,6 +13,7 @@ export function ProductCard({ product, showFamily = false, familyName }) {
     <InteractiveCard
       as={Link}
       to={href}
+      tabIndex={tabIndex}
       tilt
       className="group flex h-full flex-col justify-between rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
     >
@@ -55,15 +56,23 @@ export function ProductRow({ product, subtitleMeta }) {
         to={href}
         className="vc-row-interactive group grid grid-cols-1 gap-1.5 rounded-lg py-4 pl-3 pr-2 focus-visible:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700 md:grid-cols-12 md:items-center md:gap-6 md:px-4"
       >
-        <div className="md:col-span-5">
-          <span className="text-[0.9375rem] font-semibold text-green-900 transition-colors duration-200 group-hover:text-green-700">
-            {getLocalized(product.name, lang)}
-          </span>
-          {hasValue(subtitleMeta) && (
-            <span className="mt-0.5 block text-xs text-brand-muted">
-              {subtitleMeta}
+        <div className="flex items-start justify-between gap-3 md:col-span-5 md:block">
+          <div className="min-w-0">
+            <span className="text-[0.9375rem] font-semibold text-green-900 transition-colors duration-200 group-hover:text-green-700">
+              {getLocalized(product.name, lang)}
             </span>
-          )}
+            {hasValue(subtitleMeta) && (
+              <span className="mt-0.5 block text-xs text-brand-muted">
+                {subtitleMeta}
+              </span>
+            )}
+          </div>
+          <span
+            aria-hidden="true"
+            className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-brand-muted transition-colors group-hover:text-green-700 md:hidden"
+          >
+            <ArrowRight className="size-3.5" />
+          </span>
         </div>
         <div className="text-sm leading-relaxed text-brand-muted md:col-span-6">
           {getLocalized(product.application, lang)}

@@ -42,12 +42,12 @@ export function ProductFamily() {
           { label: familyName },
         ]}
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex w-full items-center gap-3 sm:w-auto">
             <FamilyMotif slug={family.slug} className="hidden size-12 sm:block" />
             <Button
               to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
               variant="primary"
-              className="rounded-xl"
+              className="w-full rounded-xl sm:w-auto"
             >
               {copy.productDetail.discussApplication}
             </Button>

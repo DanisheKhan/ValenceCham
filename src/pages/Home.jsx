@@ -22,6 +22,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { InteractiveCard } from "@/components/ui/InteractiveCard";
 import { FamilyMotif } from "@/components/ui/FamilyMotif";
 import { MoleculeVisual } from "@/components/ui/MoleculeVisual";
+import { MobileCardMarquee } from "@/components/ui/MobileCardMarquee";
 import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
 import { PolandHubBand } from "@/components/visuals/PolandHubBand";
@@ -84,43 +85,43 @@ export function Home() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_46%,rgba(217,245,232,0.58),rgba(241,251,246,0.22)_34%,transparent_64%)]"
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-1 items-center gap-6 px-5 py-10 sm:px-6 md:py-12 lg:grid-cols-12 lg:gap-8 lg:px-8">
+        <div className="relative z-10 mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-1 items-center gap-4 px-4 py-8 sm:gap-6 sm:px-6 sm:py-10 md:py-12 lg:grid-cols-12 lg:gap-8 lg:px-8">
           <div className="lg:col-span-6">
             <Reveal y={10}>
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-white/90 px-3.5 py-1 text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-white/90 px-3 py-1 text-[0.65rem] font-semibold tracking-[0.12em] text-green-700 uppercase sm:px-3.5 sm:text-[0.7rem] sm:tracking-[0.14em]">
                 <span
                   aria-hidden="true"
-                  className="size-1.5 rounded-full bg-mint ring-2 ring-green-700/20"
+                  className="size-1.5 shrink-0 rounded-full bg-mint ring-2 ring-green-700/20"
                 />
-                {copy.eyebrow}
+                <span className="truncate">{copy.eyebrow}</span>
               </div>
             </Reveal>
 
             <Reveal delay={0.08} y={14}>
-              <h1 className="mt-6 text-[clamp(2.4rem,4.8vw,4.15rem)] font-semibold leading-[1.04] tracking-[-0.036em] text-green-900">
+              <h1 className="mt-5 text-[clamp(2rem,4.8vw,4.15rem)] font-semibold leading-[1.06] tracking-[-0.032em] text-balance text-green-900 sm:mt-6 sm:leading-[1.04] sm:tracking-[-0.036em]">
                 {copy.home.heroHeading}
               </h1>
             </Reveal>
 
             <Reveal delay={0.16} y={12}>
-              <p className="mt-5 max-w-md text-base leading-relaxed text-brand-muted">
+              <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-brand-muted sm:mt-5 sm:text-base">
                 {copy.home.heroSub}
               </p>
             </Reveal>
 
             <Reveal delay={0.22} y={10}>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3">
                 <Button
                   to={localePath(lang, "/products")}
                   variant="primary"
                   size="lg"
-                  className="rounded-full px-7 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
+                  className="w-full rounded-full px-7 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 sm:w-auto"
                 >
                   {copy.home.heroPrimaryCta}
                 </Button>
                 <Link
                   to={localePath(lang, "/contact")}
-                  className="group inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-green-700 transition-colors duration-300 hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-700"
+                  className="group inline-flex min-h-11 items-center justify-center gap-1 text-[0.9375rem] font-semibold text-green-700 transition-colors duration-300 hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-700 sm:min-h-0 sm:justify-start"
                 >
                   {copy.home.heroSecondaryCta}
                   <ChevronRight
@@ -133,13 +134,13 @@ export function Home() {
 
             {/* Real live catalog count-up metrics */}
             <Reveal delay={0.28} y={10}>
-              <dl className="mt-10 grid max-w-md grid-cols-3 gap-5 border-t border-border/80 pt-6">
+              <dl className="mt-8 grid max-w-md grid-cols-3 gap-3 border-t border-border/80 pt-5 sm:mt-10 sm:gap-5 sm:pt-6">
                 {stats.map((stat) => (
-                  <div key={stat.label}>
-                    <dt className="text-[0.7rem] font-medium leading-snug text-brand-muted">
+                  <div key={stat.label} className="min-w-0">
+                    <dt className="text-[0.65rem] font-medium leading-snug text-brand-muted sm:text-[0.7rem]">
                       {stat.label}
                     </dt>
-                    <dd className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-green-900">
+                    <dd className="mt-1 text-xl font-semibold tracking-[-0.03em] text-green-900 sm:text-2xl">
                       <CountUp to={stat.value} />
                     </dd>
                   </div>
@@ -151,8 +152,8 @@ export function Home() {
           <div className="lg:col-span-6">
             <Suspense
               fallback={
-                <div className="flex h-[320px] items-center justify-center sm:h-[400px] lg:h-[500px]">
-                  <MoleculeVisual compact className="h-36 w-52 opacity-70" />
+                <div className="flex h-[260px] items-center justify-center sm:h-[380px] lg:h-[500px]">
+                  <MoleculeVisual compact className="h-32 w-48 opacity-70 sm:h-36 sm:w-52" />
                 </div>
               }
             >
@@ -195,7 +196,60 @@ export function Home() {
           </div>
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        {/* Mobile: smooth infinite-scrolling featured family cards */}
+        <Reveal delay={0.06} className="mt-7 md:hidden">
+          <MobileCardMarquee
+            items={featuredFamilies.map((f) => ({ ...f, key: f.slug }))}
+            durationSeconds={28}
+            cardClassName="w-[272px]"
+            renderItem={(family, _idx, isDup) => {
+              const familyProducts = getProductsByFamily(family.slug);
+              const previewItems = familyProducts.slice(0, 3);
+              return (
+                <InteractiveCard
+                  as={Link}
+                  to={localePath(lang, `/products/${family.slug}`)}
+                  tabIndex={isDup ? -1 : undefined}
+                  className="group flex h-full flex-col justify-between rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <FamilyMotif slug={family.slug} />
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-green-50/70 text-green-700 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white"
+                      >
+                        <ArrowUpRight className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]" />
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-lg font-semibold leading-snug tracking-[-0.02em] text-green-900 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-green-700">
+                      {getLocalized(family.name, lang)}
+                    </h3>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {previewItems.map((prod) => (
+                        <span
+                          key={prod.slug}
+                          className="rounded-md bg-green-50 px-2 py-0.5 text-[0.6875rem] font-medium text-brand-muted"
+                        >
+                          {getLocalized(prod.name, lang)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-border/75 pt-3.5 text-xs font-medium">
+                    <span className="tabular-nums text-brand-muted">
+                      {copy.products.itemCount(familyProducts.length)}
+                    </span>
+                    <span className="text-green-700">{copy.products.viewFamily}</span>
+                  </div>
+                </InteractiveCard>
+              );
+            }}
+          />
+        </Reveal>
+
+        {/* Desktop: 3-column featured grid */}
+        <div className="mt-10 hidden gap-5 md:grid md:grid-cols-3">
           {featuredFamilies.map((family, idx) => {
             const familyProducts = getProductsByFamily(family.slug);
             const previewItems = familyProducts.slice(0, 3);
@@ -261,8 +315,8 @@ export function Home() {
                   className="group flex items-center justify-between gap-3 rounded-xl px-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <FamilyMotif slug={family.slug} className="size-8" />
-                    <span className="truncate text-sm font-medium text-green-900 transition-colors duration-500 group-hover:text-green-700">
+                    <FamilyMotif slug={family.slug} className="size-8 shrink-0" />
+                    <span className="text-sm font-medium leading-snug text-green-900 transition-colors duration-500 group-hover:text-green-700">
                       {getLocalized(family.name, lang)}
                     </span>
                   </span>
@@ -352,7 +406,7 @@ export function Home() {
       {/* 6. Signature dark-emerald contact CTA band (keeps full QuoteForm exclusive to /contact) */}
       <Section tone="tint" bordered ariaLabelledBy="home-contact-heading">
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl bg-green-900 px-7 py-12 text-white shadow-[0_24px_56px_-28px_rgba(18,51,43,0.45)] sm:px-12 sm:py-14">
+          <div className="relative overflow-hidden rounded-2xl bg-green-900 px-5 py-9 text-white shadow-[0_24px_56px_-28px_rgba(18,51,43,0.45)] sm:rounded-3xl sm:px-12 sm:py-14">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-mint/15 blur-3xl"
@@ -379,22 +433,22 @@ export function Home() {
                 </p>
               </div>
 
-              <div className="flex flex-col items-start gap-4 lg:col-span-5 lg:items-end">
+              <div className="flex flex-col items-stretch gap-4 lg:col-span-5 lg:items-end">
                 <Button
                   to={localePath(lang, "/contact")}
                   variant="secondary"
                   size="lg"
-                  className="vc-cta-sheen rounded-full border-white/20 bg-white px-7 text-green-900 hover:bg-green-50"
+                  className="vc-cta-sheen w-full rounded-full border-white/20 bg-white px-7 text-green-900 hover:bg-green-50 sm:w-auto"
                 >
                   {copy.home.heroSecondaryCta}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Button>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-green-100/80 lg:justify-end">
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
                     <a
                       href={`mailto:${company.email}`}
-                      className="font-medium text-white underline-offset-4 hover:underline"
+                      className="break-all font-medium text-white underline-offset-4 hover:underline"
                     >
                       {company.email}
                     </a>
@@ -402,7 +456,7 @@ export function Home() {
                       value={company.email}
                       label={lang === "pl" ? "Kopiuj email" : "Copy email"}
                       copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                      className="text-green-100/80 hover:bg-white/10 hover:text-white"
+                      className="size-7 text-green-100/80 hover:bg-white/10 hover:text-white sm:size-6"
                     />
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -416,7 +470,7 @@ export function Home() {
                       value={company.phone}
                       label={lang === "pl" ? "Kopiuj telefon" : "Copy phone"}
                       copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                      className="text-green-100/80 hover:bg-white/10 hover:text-white"
+                      className="size-7 text-green-100/80 hover:bg-white/10 hover:text-white sm:size-6"
                     />
                   </span>
                 </div>

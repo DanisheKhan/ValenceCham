@@ -220,6 +220,9 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     const pointerTarget = { x: 0, y: 0 };
     const pointerCurrent = { x: 0, y: 0 };
     let dragging = false;
+    let dragPointerType = "mouse";
+    let dragMoved = false;
+    let startPointer = { x: 0, y: 0 };
     let lastPointer = { x: 0, y: 0 };
 
     resetViewRef.current = () => {
@@ -257,15 +260,32 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     function onPointerDown(event) {
       if (event.button !== 0 && event.pointerType === "mouse") return;
       dragging = true;
-      setIsDragging(true);
+      dragPointerType = event.pointerType || "mouse";
+      dragMoved = dragPointerType === "mouse";
+      startPointer = { x: event.clientX, y: event.clientY };
+      setIsDragging(dragPointerType === "mouse");
       setHoveredAtom(null);
       lastPointer = { x: event.clientX, y: event.clientY };
-      renderer.domElement.setPointerCapture?.(event.pointerId);
+      if (dragPointerType === "mouse") {
+        renderer.domElement.setPointerCapture?.(event.pointerId);
+      }
     }
 
     function onPointerMove(event) {
       const rect = renderer.domElement.getBoundingClientRect();
       if (dragging) {
+        if (!dragMoved && dragPointerType !== "mouse") {
+          const totalDx = Math.abs(event.clientX - startPointer.x);
+          const totalDy = Math.abs(event.clientY - startPointer.y);
+          if (totalDx < 6 && totalDy < 6) return;
+          if (totalDy > totalDx) {
+            dragging = false;
+            setIsDragging(false);
+            return;
+          }
+          dragMoved = true;
+          setIsDragging(true);
+        }
         const dx = event.clientX - lastPointer.x;
         const dy = event.clientY - lastPointer.y;
         lastPointer = { x: event.clientX, y: event.clientY };
@@ -334,13 +354,16 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     );
     visibilityObserver.observe(container);
 
-    const clock = new THREE.Clock();
-    function tick() {
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    function tick(timestamp) {
       if (disposed) return;
       rafId = requestAnimationFrame(tick);
       if (!isVisible) return;
 
-      const elapsed = clock.getElapsedTime();
+      timer.update(timestamp);
+      const elapsed = timer.getElapsed();
       orbitCurrent.x += (orbitTarget.x - orbitCurrent.x) * 0.1;
       orbitCurrent.y += (orbitTarget.y - orbitCurrent.y) * 0.1;
       pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
@@ -363,6 +386,8 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     return () => {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      timer.disconnect();
+      timer.dispose();
       scrollTween?.scrollTrigger?.kill();
       scrollTween?.kill();
       resizeObserver?.disconnect();
@@ -402,7 +427,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
             : "Interactive 3D adamantane molecule model. Drag to rotate."
         }
         className={cn(
-          "relative h-[320px] w-full touch-none select-none sm:h-[400px] lg:h-[500px]",
+          "relative h-[260px] w-full touch-pan-y select-none sm:h-[380px] lg:h-[500px] lg:touch-none",
           isDragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
@@ -410,7 +435,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
         {hoveredAtom && (
           <div
             style={{
-              left: Math.min(Math.max(12, hoveredAtom.x + 14), 320),
+              left: `clamp(12px, ${hoveredAtom.x + 14}px, calc(100% - 170px))`,
               top: Math.max(8, hoveredAtom.y - 38),
             }}
             className="pointer-events-none absolute z-20 flex items-center gap-2 rounded-full border border-border bg-white/92 px-3 py-1 text-[0.6875rem] shadow-[0_8px_24px_-12px_rgba(18,51,43,0.28)] backdrop-blur-sm"

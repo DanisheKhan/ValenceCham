@@ -62,7 +62,7 @@ export function IndustryDetail() {
           <Button
             to={localePath(lang, `/contact?industry=${encodeURIComponent(industry.slug)}`)}
             variant="primary"
-            className="rounded-xl"
+            className="w-full rounded-xl sm:w-auto"
           >
             {copy.industries.discussCta}
           </Button>

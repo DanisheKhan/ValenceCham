@@ -10,7 +10,7 @@ function LangOption({ code, active }) {
     return (
       <span
         aria-current="true"
-        className="text-xs font-semibold tracking-[0.04em] text-green-900"
+        className="inline-flex min-h-8 min-w-6 items-center justify-center text-xs font-semibold tracking-[0.04em] text-green-900"
       >
         {code.toUpperCase()}
       </span>
@@ -22,7 +22,7 @@ function LangOption({ code, active }) {
       to={href}
       hrefLang={code}
       lang={code}
-      className="text-xs font-medium tracking-[0.04em] text-brand-muted transition-colors hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+      className="inline-flex min-h-8 min-w-6 items-center justify-center text-xs font-medium tracking-[0.04em] text-brand-muted transition-colors hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
     >
       {code.toUpperCase()}
     </Link>

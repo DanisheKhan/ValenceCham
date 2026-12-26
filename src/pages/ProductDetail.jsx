@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { FamilyMotif } from "@/components/ui/FamilyMotif";
 import { InteractiveCard } from "@/components/ui/InteractiveCard";
+import { MobileCardMarquee } from "@/components/ui/MobileCardMarquee";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ProductSpecs } from "@/components/products/ProductSpecs";
 import { DocsList } from "@/components/products/DocsList";
@@ -115,7 +116,7 @@ export function ProductDetail() {
       />
 
       <Section tone="white" spacing="tight">
-        <div className="grid grid-cols-1 gap-12 pb-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 pb-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-8">
             {hasItems(metaFields) && (
               <dl className="divide-y divide-border border-b border-border">
@@ -138,7 +139,7 @@ export function ProductDetail() {
             <ProductSpecs properties={product.properties} />
 
             {/* Guided Enquiry Readiness Checklist — makes sparse pre-launch records genuinely useful */}
-            <div className="mt-10 rounded-2xl border border-border bg-white p-5 sm:p-6">
+            <div className="mt-8 rounded-2xl border border-border bg-white p-4 sm:mt-10 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-green-900">
                   {lang === "pl"
@@ -189,7 +190,7 @@ export function ProductDetail() {
           </div>
 
           <aside className="lg:col-span-4">
-            <InteractiveCard className="rounded-2xl p-6 lg:sticky lg:top-24">
+            <InteractiveCard className="rounded-2xl p-5 sm:p-6 lg:sticky lg:top-24">
               <div className="mb-5 flex items-center gap-3.5 border-b border-border pb-4">
                 <FamilyMotif slug={family.slug} className="size-11" />
                 <div className="min-w-0">
@@ -273,7 +274,17 @@ export function ProductDetail() {
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 sm:hidden">
+              <MobileCardMarquee
+                items={relatedProducts.map((item) => ({ ...item, key: item.slug }))}
+                durationSeconds={26}
+                cardClassName="w-[248px]"
+                renderItem={(item, _idx, isDup) => (
+                  <ProductCard product={item} tabIndex={isDup ? -1 : undefined} />
+                )}
+              />
+            </div>
+            <div className="mt-5 hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
               {relatedProducts.map((item) => (
                 <ProductCard key={item.slug} product={item} />
               ))}

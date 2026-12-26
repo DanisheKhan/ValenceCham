@@ -173,7 +173,7 @@ export function Products() {
             role="tablist"
             aria-label={copy.products.viewModeLabel}
             onKeyDown={handleTabKeyDown}
-            className="flex items-center gap-6"
+            className="vc-no-scrollbar flex items-center gap-5 overflow-x-auto sm:gap-6"
           >
             {[
               { id: "family", label: copy.products.tabFamily },
@@ -233,7 +233,7 @@ export function Products() {
                 value={query}
                 onChange={(event) => updateParams({ q: event.target.value })}
                 placeholder={copy.products.searchPlaceholder}
-                className="block h-10 w-full rounded-lg border border-border bg-[#F8FCFA] pr-9 pl-9 text-sm text-green-900 placeholder:text-brand-muted/75 transition-[border-color,background-color,box-shadow] duration-200 hover:border-green-700/35 focus:border-green-700 focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700/15"
+                className="block h-10 w-full rounded-lg border border-border bg-[#F8FCFA] pr-9 pl-9 text-base text-green-900 placeholder:text-brand-muted/75 transition-[border-color,background-color,box-shadow] duration-200 hover:border-green-700/35 focus:border-green-700 focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700/15 sm:text-sm"
               />
               {!query ? (
                 <kbd
@@ -288,14 +288,14 @@ export function Products() {
           </div>
         </div>
 
-        {/* Filter chips */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Filter chips — horizontal touch-scroll strip on mobile, wrapped on desktop */}
+        <div className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+          <div className="vc-no-scrollbar -mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <button
               type="button"
               onClick={() => updateParams({ filter: null })}
               className={cn(
-                "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
+                "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-8",
                 selectedSlug === "all"
                   ? "border-green-700 bg-green-700 text-white"
                   : "border-border bg-white text-green-900 hover:border-green-700/40 hover:bg-green-50",
@@ -321,7 +321,7 @@ export function Products() {
                   title={chip.fullLabel}
                   onClick={() => updateParams({ filter: active ? null : chip.slug })}
                   className={cn(
-                    "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
+                    "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-8",
                     active
                       ? "border-green-700 bg-green-700 text-white"
                       : "border-border bg-white text-green-900 hover:border-green-700/40 hover:bg-green-50",
@@ -353,7 +353,7 @@ export function Products() {
           id="products-catalog-panel"
           role="tabpanel"
           aria-labelledby={`tab-${view}`}
-          className="mt-10 pb-8"
+          className="mt-8 pb-6 sm:mt-10 sm:pb-8"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div

@@ -119,7 +119,7 @@ function ProcurementFaq() {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-green-900 transition-colors hover:bg-green-50/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
+                className="flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-semibold text-green-900 transition-colors hover:bg-green-50/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700 sm:px-5 sm:py-4"
               >
                 <span>{item.q}</span>
                 <ChevronDown
@@ -138,7 +138,7 @@ function ProcurementFaq() {
                     transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-4 text-sm leading-relaxed text-brand-muted">
+                    <p className="px-4 pb-4 text-sm leading-relaxed text-brand-muted sm:px-5">
                       {item.a}
                     </p>
                   </motion.div>
@@ -324,7 +324,7 @@ export function Company() {
           {focusAreas.map((item) => (
             <div
               key={item.title}
-              className="vc-card-interactive group flex items-center gap-4 rounded-xl px-5 py-4"
+              className="vc-card-interactive group flex items-center gap-3.5 rounded-xl px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4"
             >
               <FocusGlyph type={item.type} />
               <span className="text-sm font-semibold text-green-900 transition-colors duration-300 group-hover:text-green-700">
@@ -343,7 +343,7 @@ export function Company() {
           </Reveal>
 
           <Reveal delay={0.06} className="lg:col-span-5">
-            <div className="vc-card-interactive rounded-2xl p-6 sm:p-7">
+            <div className="vc-card-interactive rounded-2xl p-5 sm:p-7">
               <h2 className="text-xs font-semibold tracking-[0.12em] text-green-700 uppercase">
                 {copy.company.detailsHeading}
               </h2>
@@ -357,19 +357,19 @@ export function Company() {
                       {row.label}
                     </dt>
                     <dd
-                      className={`flex items-center justify-between gap-2 text-sm font-medium text-green-900 sm:col-span-3 ${
+                      className={`flex min-w-0 items-center justify-between gap-2 text-sm font-medium text-green-900 sm:col-span-3 ${
                         row.mono ? "tabular-nums" : ""
                       }`}
                     >
                       {row.href ? (
                         <a
                           href={row.href}
-                          className="truncate text-green-700 underline-offset-4 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                          className="min-w-0 break-all text-green-700 underline-offset-4 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:break-normal"
                         >
                           {row.value}
                         </a>
                       ) : (
-                        <span className="truncate">{row.value}</span>
+                        <span className="min-w-0 break-words">{row.value}</span>
                       )}
                       {(row.mono || row.href) && (
                         <CopyButton
@@ -462,7 +462,7 @@ export function Company() {
             <Button
               to={localePath(lang, "/contact?docs=1")}
               variant="primary"
-              className="w-fit shrink-0 rounded-lg"
+              className="w-full shrink-0 rounded-lg sm:w-fit"
             >
               {copy.qualityDocs.requestDocsCta}
             </Button>

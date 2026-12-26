@@ -1,10 +1,9 @@
 import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { localePath, useLang, useTranslations } from "@/i18n";
+import { useTranslations } from "@/i18n";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
-import { MobileCTA } from "./MobileCTA";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -42,21 +41,12 @@ function ScrollManager() {
 }
 
 export function Layout() {
-  const lang = useLang();
   const copy = useTranslations();
   const { pathname } = useLocation();
   const prefersReduced = useReducedMotion();
 
-  const contactPath = localePath(lang, "/contact");
-  const isContactPage =
-    pathname === contactPath || pathname.startsWith(`${contactPath}/`);
-
   return (
-    <div
-      className={`flex min-h-screen flex-col bg-white text-green-900 ${
-        isContactPage ? "" : "pb-[72px] md:pb-0"
-      }`}
-    >
+    <div className="flex min-h-screen flex-col bg-white text-green-900">
       <ScrollManager />
       <a
         href="#main-content"
@@ -93,7 +83,6 @@ export function Layout() {
         </Suspense>
       </main>
       <Footer />
-      <MobileCTA />
     </div>
   );
 }

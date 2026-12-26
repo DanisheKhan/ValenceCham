@@ -57,7 +57,7 @@ export function CopyButton({
       aria-label={copied ? copiedLabel : label}
       title={copied ? copiedLabel : label}
       className={cn(
-        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-[background-color,color,transform] duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md transition-[background-color,color,transform] duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 sm:size-6",
         isDark
           ? copied
             ? "bg-mint/20 text-mint focus-visible:outline-mint"

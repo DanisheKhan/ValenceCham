@@ -31,7 +31,7 @@ export function PortfolioBars() {
   const maxCount = Math.max(...rows.map((r) => r.count), 1);
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-6 sm:p-8">
+    <div className="rounded-2xl border border-border bg-white p-5 sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
         <h3 className="text-base font-semibold text-green-900">
           {lang === "pl" ? "Rozkład kategorii w ofercie" : "Portfolio distribution"}
@@ -50,8 +50,8 @@ export function PortfolioBars() {
                 to={localePath(lang, `/products/${row.slug}`)}
                 className="vc-row-interactive group block rounded-lg px-2.5 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
               >
-                <div className="flex items-center justify-between gap-4 text-sm">
-                  <span className="truncate font-medium text-green-900 transition-colors duration-300 group-hover:text-green-700">
+                <div className="flex items-start justify-between gap-3 text-sm sm:items-center sm:gap-4">
+                  <span className="min-w-0 font-medium leading-snug text-green-900 transition-colors duration-300 group-hover:text-green-700">
                     {row.name}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold tabular-nums text-green-700">

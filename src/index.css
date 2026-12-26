@@ -82,6 +82,9 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -99,6 +102,7 @@
     color: var(--green-900);
     min-height: 100vh;
     overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, h4 {
@@ -121,15 +125,16 @@
 /* Aceternity InfiniteMovingCards pure-CSS GPU marquee */
 @keyframes vc-marquee {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .vc-animate-marquee {
   animation: vc-marquee var(--vc-marquee-duration, 88s) linear infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -364,4 +369,13 @@
   .vc-cta-sheen::after {
     display: none;
   }
+}
+
+/* Hide scrollbars cleanly for horizontal touch-scroll filter bars on mobile */
+.vc-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.vc-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

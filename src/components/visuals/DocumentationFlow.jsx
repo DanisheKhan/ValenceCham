@@ -120,7 +120,15 @@ export function DocumentationFlow({ interactive = true }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Mobile step swipe indicator */}
+      <div className="flex items-center justify-between text-[0.6875rem] font-medium text-brand-muted sm:hidden">
+        <span className="tabular-nums text-green-700">
+          {activeIndex + 1} / {steps.length}
+        </span>
+        <span>{lang === "pl" ? "Przesuń kroki →" : "Swipe steps →"}</span>
+      </div>
+
+      <div className="vc-no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {steps.map((step, idx) => {
           const isActive = idx === activeIndex;
           const isCompleted = idx < activeIndex;
@@ -132,7 +140,7 @@ export function DocumentationFlow({ interactive = true }) {
               onClick={() => interactive && setActiveIndex(idx)}
               aria-pressed={interactive ? isActive : undefined}
               className={cn(
-                "vc-card-interactive group relative flex cursor-pointer flex-col justify-between rounded-2xl p-5 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
+                "vc-card-interactive group relative flex w-[238px] shrink-0 snap-start cursor-pointer flex-col justify-between rounded-2xl p-4 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:w-auto sm:shrink sm:p-5",
                 isActive
                   ? "border-green-700/45 bg-green-50/70 shadow-[0_14px_34px_-18px_rgba(15,107,79,0.28)]"
                   : "bg-white",
@@ -207,7 +215,7 @@ export function DocumentationFlow({ interactive = true }) {
                   to={localePath(lang, activeIndex >= 2 ? "/contact?docs=1" : "/contact")}
                   variant="secondary"
                   size="sm"
-                  className="rounded-full"
+                  className="w-full rounded-full sm:w-auto"
                 >
                   {lang === "pl" ? "Zapytaj" : "Enquire"}
                   <ArrowRight className="size-3.5" aria-hidden="true" />

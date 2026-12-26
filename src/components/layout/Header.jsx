@@ -31,6 +31,7 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [openPath, setOpenPath] = useState(null);
   const [productsMenuPath, setProductsMenuPath] = useState(null);
+  const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const menuOpen = openPath === pathname;
   const productsMenuOpen = productsMenuPath === pathname;
 
@@ -70,7 +71,7 @@ export function Header() {
         scrolled && "shadow-[0_6px_24px_-16px_rgba(18,51,43,0.16)]",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
         {/* Left: Brand */}
         <Link
           to={localePath(lang)}
@@ -234,7 +235,7 @@ export function Header() {
         </div>
 
         {/* Mobile controls */}
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 lg:hidden">
           <LanguageSwitch />
           <button
             type="button"
@@ -244,12 +245,12 @@ export function Header() {
             onClick={() =>
               setOpenPath((prev) => (prev === pathname ? null : pathname))
             }
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-white text-green-900 transition-colors hover:bg-green-50 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+            className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-white text-green-900 transition-colors hover:bg-green-50 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
           >
             {menuOpen ? (
-              <X className="size-4" aria-hidden="true" />
+              <X className="size-4.5" aria-hidden="true" />
             ) : (
-              <Menu className="size-4" aria-hidden="true" />
+              <Menu className="size-4.5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -265,27 +266,121 @@ export function Header() {
             animate={{ opacity: 1, height: "auto" }}
             exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="overflow-hidden border-t border-border bg-white lg:hidden"
+            className="max-h-[calc(100svh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-white shadow-[0_16px_40px_-20px_rgba(18,51,43,0.22)] lg:hidden"
           >
-            <div className="mx-auto max-w-[1200px] divide-y divide-border/70 px-5 sm:px-6">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={() => setOpenPath(null)}
-                  className={({ isActive }) =>
-                    cn(
-                      "block py-3.5 text-sm transition-colors",
-                      isActive
-                        ? "font-semibold text-green-700"
-                        : "font-medium text-green-900 hover:text-green-700",
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+            <div className="mx-auto max-w-[1200px] divide-y divide-border/70 px-4 sm:px-6">
+              {navItems.map((item) =>
+                item.mega ? (
+                  <div key={item.to}>
+                    <div className="flex items-center justify-between gap-2">
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        onClick={() => setOpenPath(null)}
+                        className={({ isActive }) =>
+                          cn(
+                            "flex-1 py-3.5 text-[0.9375rem] transition-colors",
+                            isActive
+                              ? "font-semibold text-green-700"
+                              : "font-medium text-green-900 hover:text-green-700",
+                          )
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                      <button
+                        type="button"
+                        aria-expanded={mobileProductsOpen}
+                        aria-label={
+                          mobileProductsOpen
+                            ? lang === "pl"
+                              ? "Zwiń grupy produktów"
+                              : "Collapse product families"
+                            : lang === "pl"
+                              ? "Rozwiń grupy produktów"
+                              : "Expand product families"
+                        }
+                        onClick={() => setMobileProductsOpen((prev) => !prev)}
+                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-brand-muted transition-colors hover:bg-green-50 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700"
+                      >
+                        <ChevronDown
+                          className={cn(
+                            "size-4 transition-transform duration-200",
+                            mobileProductsOpen && "rotate-180",
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {mobileProductsOpen && (
+                        <motion.div
+                          initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                          className="overflow-hidden pb-3"
+                        >
+                          <div className="space-y-0.5 rounded-xl bg-green-50/70 p-2">
+                            {families.map((family) => {
+                              const count = getProductsByFamily(family.slug).length;
+                              return (
+                                <Link
+                                  key={family.slug}
+                                  to={localePath(lang, `/products/${family.slug}`)}
+                                  onClick={() => setOpenPath(null)}
+                                  className="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm text-green-900 transition-colors hover:bg-white hover:text-green-700"
+                                >
+                                  <span className="min-w-0 font-medium leading-snug">
+                                    {getLocalized(family.name, lang)}
+                                  </span>
+                                  <span className="shrink-0 tabular-nums text-xs text-brand-muted">
+                                    {count}
+                                  </span>
+                                </Link>
+                              );
+                            })}
+                            <div className="mt-1 flex items-center justify-between gap-2 border-t border-border/70 px-3 pt-2.5 pb-1 text-xs">
+                              <Link
+                                to={localePath(lang, "/products?view=industry")}
+                                onClick={() => setOpenPath(null)}
+                                className="font-medium text-brand-muted hover:text-green-700"
+                              >
+                                {copy.products.tabIndustry}
+                              </Link>
+                              <Link
+                                to={localePath(lang, "/products")}
+                                onClick={() => setOpenPath(null)}
+                                className="inline-flex items-center gap-1 font-semibold text-green-700"
+                              >
+                                {copy.home.viewAllProducts}
+                                <ArrowRight className="size-3.5" aria-hidden="true" />
+                              </Link>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setOpenPath(null)}
+                    className={({ isActive }) =>
+                      cn(
+                        "block py-3.5 text-[0.9375rem] transition-colors",
+                        isActive
+                          ? "font-semibold text-green-700"
+                          : "font-medium text-green-900 hover:text-green-700",
+                      )
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ),
+              )}
               <div className="py-4">
                 <Button
                   to={localePath(lang, "/contact")}

@@ -24,15 +24,15 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 pt-10 pb-12 sm:px-6 md:pt-14 md:pb-16 lg:px-8">
+      <div className="mx-auto w-full max-w-[1200px] px-4 pt-8 pb-9 sm:px-6 md:pt-14 md:pb-16 lg:px-8">
         {breadcrumbs.length > 0 && (
-          <nav aria-label={breadcrumbs[0]?.ariaLabel ?? "Breadcrumb"} className="mb-7">
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-brand-muted">
+          <nav aria-label={breadcrumbs[0]?.ariaLabel ?? "Breadcrumb"} className="mb-5 sm:mb-7">
+            <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-brand-muted">
               {breadcrumbs.map((crumb, idx) => {
                 const isLast = idx === breadcrumbs.length - 1;
                 return (
-                  <li key={`${crumb.label}-${idx}`} className="inline-flex items-center gap-1.5">
-                    {idx > 0 && <ChevronRight className="size-3.5 opacity-60" aria-hidden="true" />}
+                  <li key={`${crumb.label}-${idx}`} className="inline-flex min-w-0 items-center gap-1.5">
+                    {idx > 0 && <ChevronRight className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />}
                     {isLast || !crumb.to ? (
                       <span
                         aria-current={isLast ? "page" : undefined}
@@ -56,23 +56,23 @@ export function PageHeader({
         )}
 
         <Reveal y={10}>
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
+          <div className="flex flex-col gap-5 sm:gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0 max-w-3xl">
               {eyebrow && (
-                <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
+                <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-green-700 uppercase sm:text-[0.7rem]">
                   {eyebrow}
                 </p>
               )}
-              <h1 className="mt-2.5 text-[clamp(2rem,3.6vw,2.875rem)] font-semibold leading-[1.1] tracking-[-0.032em] text-green-900">
+              <h1 className="mt-2.5 text-[clamp(1.7rem,3.6vw,2.875rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-green-900 [overflow-wrap:anywhere] sm:leading-[1.1] sm:tracking-[-0.032em]">
                 {title}
               </h1>
               {subtitle && (
-                <p className="mt-3 text-sm font-medium text-green-700">
+                <p className="mt-2.5 text-sm font-medium text-green-700 sm:mt-3">
                   {subtitle}
                 </p>
               )}
               {description && (
-                <p className="mt-4 max-w-2xl text-[0.96875rem] leading-relaxed text-brand-muted">
+                <p className="mt-3.5 max-w-2xl text-[0.9375rem] leading-relaxed text-brand-muted sm:mt-4 sm:text-[0.96875rem]">
                   {description}
                 </p>
               )}
