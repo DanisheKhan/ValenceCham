@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import { DEFAULT_LANG, isValidLang } from "@/i18n";
+import { FLUENT_EASE, MOTION_DURATION } from "@/lib/motion";
 import { Layout } from "@/components/layout/Layout";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -83,35 +85,40 @@ function LangBoundary() {
 
 export default function App() {
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Routes>
-        <Route path="/" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
-        <Route path="/:lang" element={<LangBoundary />}>
-          <Route index element={<Home />} />
-          <Route path="company" element={<Company />} />
-          <Route path="products" element={<Products />} />
-          <Route path="products/:familySlug" element={<ProductFamily />} />
-          <Route
-            path="products/:familySlug/:productSlug"
-            element={<ProductDetail />}
-          />
-          <Route path="industries" element={<IndustriesRedirect />} />
-          <Route path="industries/:industrySlug" element={<IndustryDetail />} />
-          {/* Consolidated into /company so thin stub pages never duplicate copy */}
-          <Route
-            path="manufacturing"
-            element={<SectionRedirect hash="manufacturing" />}
-          />
-          <Route
-            path="manufacturing/quality-documents"
-            element={<SectionRedirect hash="quality-documents" />}
-          />
-          <Route path="contact" element={<Contact />} />
-          <Route path="privacy" element={<Privacy />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-        <Route path="*" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
-      </Routes>
-    </Suspense>
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: MOTION_DURATION.base, ease: FLUENT_EASE }}
+    >
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
+          <Route path="/:lang" element={<LangBoundary />}>
+            <Route index element={<Home />} />
+            <Route path="company" element={<Company />} />
+            <Route path="products" element={<Products />} />
+            <Route path="products/:familySlug" element={<ProductFamily />} />
+            <Route
+              path="products/:familySlug/:productSlug"
+              element={<ProductDetail />}
+            />
+            <Route path="industries" element={<IndustriesRedirect />} />
+            <Route path="industries/:industrySlug" element={<IndustryDetail />} />
+            {/* Consolidated into /company so thin stub pages never duplicate copy */}
+            <Route
+              path="manufacturing"
+              element={<SectionRedirect hash="manufacturing" />}
+            />
+            <Route
+              path="manufacturing/quality-documents"
+              element={<SectionRedirect hash="quality-documents" />}
+            />
+            <Route path="contact" element={<Contact />} />
+            <Route path="privacy" element={<Privacy />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          <Route path="*" element={<Navigate to={`/${DEFAULT_LANG}`} replace />} />
+        </Routes>
+      </Suspense>
+    </MotionConfig>
   );
 }

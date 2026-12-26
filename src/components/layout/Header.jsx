@@ -10,6 +10,7 @@ import { families } from "@/data/families";
 import { getProductsByFamily } from "@/lib/catalog";
 import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
+import { FLUENT_EASE, FLUENT_INDICATOR } from "@/lib/motion";
 import { Button } from "@/components/ui/Button";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -110,7 +111,7 @@ export function Header() {
                       <span>{item.label}</span>
                       <ChevronDown
                         className={cn(
-                          "size-3.5 transition-transform duration-200",
+                          "size-3.5 transition-transform duration-350 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
                           productsMenuOpen && "rotate-180",
                         )}
                         aria-hidden="true"
@@ -119,7 +120,7 @@ export function Header() {
                         <motion.span
                           layoutId={prefersReduced ? undefined : "vc-nav-active"}
                           aria-hidden="true"
-                          transition={{ type: "spring", stiffness: 360, damping: 34 }}
+                          transition={FLUENT_INDICATOR}
                           className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-green-700"
                         />
                       )}
@@ -130,10 +131,10 @@ export function Header() {
                 <AnimatePresence>
                   {productsMenuOpen && (
                     <motion.div
-                      initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                      initial={prefersReduced ? false : { opacity: 0, y: 5 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={prefersReduced ? undefined : { opacity: 0, y: 6 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      exit={prefersReduced ? undefined : { opacity: 0, y: 3 }}
+                      transition={{ duration: 0.4, ease: FLUENT_EASE }}
                       className="absolute top-full left-1/2 z-50 w-[560px] -translate-x-1/2 pt-2"
                     >
                       <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-[0_24px_56px_-22px_rgba(18,51,43,0.28)]">
@@ -209,7 +210,7 @@ export function Header() {
                       <motion.span
                         layoutId={prefersReduced ? undefined : "vc-nav-active"}
                         aria-hidden="true"
-                        transition={{ type: "spring", stiffness: 360, damping: 34 }}
+                        transition={FLUENT_INDICATOR}
                         className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-green-700"
                       />
                     )}
@@ -228,7 +229,7 @@ export function Header() {
             to={localePath(lang, "/contact")}
             variant="primary"
             size="sm"
-            className="h-9 rounded-lg px-4 text-[0.8125rem] font-medium transition-transform duration-200 hover:-translate-y-px"
+            className="h-9 rounded-full px-4 text-[0.8125rem] font-medium"
           >
             {copy.nav.requestQuote}
           </Button>
@@ -265,7 +266,7 @@ export function Header() {
             initial={prefersReduced ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.48, ease: FLUENT_EASE }}
             className="max-h-[calc(100svh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-white shadow-[0_16px_40px_-20px_rgba(18,51,43,0.22)] lg:hidden"
           >
             <div className="mx-auto max-w-[1200px] divide-y divide-border/70 px-4 sm:px-6">
@@ -305,7 +306,7 @@ export function Header() {
                       >
                         <ChevronDown
                           className={cn(
-                            "size-4 transition-transform duration-200",
+                            "size-4 transition-transform duration-350 ease-[cubic-bezier(0.22,0.61,0.36,1)]",
                             mobileProductsOpen && "rotate-180",
                           )}
                           aria-hidden="true"
@@ -318,7 +319,7 @@ export function Header() {
                           initial={prefersReduced ? false : { opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
-                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                          transition={{ duration: 0.44, ease: FLUENT_EASE }}
                           className="overflow-hidden pb-3"
                         >
                           <div className="space-y-0.5 rounded-xl bg-green-50/70 p-2">
@@ -386,7 +387,7 @@ export function Header() {
                   to={localePath(lang, "/contact")}
                   variant="primary"
                   size="md"
-                  className="w-full rounded-lg"
+                  className="w-full rounded-full"
                   onClick={() => setOpenPath(null)}
                 >
                   {copy.nav.requestQuote}

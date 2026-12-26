@@ -14,13 +14,13 @@ function HoverCard({ item, exploreLabel, isDuplicate = false, compact = false })
       tilt={!compact}
       className={cn(
         "group flex h-full flex-col justify-between rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700",
-        compact ? "p-4.5" : "p-5 sm:p-6",
+        compact ? "p-5" : "p-5 sm:p-6",
       )}
     >
       <div>
         <div className="flex items-start justify-between gap-3">
           {item.icon ? (
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-green-50 text-green-700 transition-[background-color,border-color,color,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 group-hover:border-green-700/20 group-hover:bg-green-100">
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-green-50 text-green-700 transition-[background-color,border-color,color,transform] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.02] group-hover:border-green-700/20 group-hover:bg-green-100">
               <IndustryIcon name={item.icon} className="size-4" />
             </span>
           ) : (
@@ -28,13 +28,13 @@ function HoverCard({ item, exploreLabel, isDuplicate = false, compact = false })
           )}
           <span
             aria-hidden="true"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-green-50/70 text-green-700 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-green-50/70 text-green-700 transition-[background-color,border-color,color] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white"
           >
-            <ArrowUpRight className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]" />
+            <ArrowUpRight className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]" />
           </span>
         </div>
 
-        <h3 className="mt-4 text-[0.95rem] font-semibold leading-snug text-green-900 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:text-green-700 sm:mt-5 sm:text-[0.96875rem]">
+        <h3 className="mt-4 text-[0.95rem] font-semibold leading-snug text-green-900 transition-colors duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:text-green-700 sm:mt-5 sm:text-[0.96875rem]">
           {item.title}
         </h3>
 
@@ -86,8 +86,8 @@ export function HoverEffect({
         <div className="md:hidden">
           <MobileCardMarquee
             items={marqueeItems}
-            durationSeconds={Math.max(28, items.length * 4.5)}
-            cardClassName="w-[236px]"
+            autoAdvanceMs={4200}
+            cardClassName="w-[74vw] max-w-[292px]"
             renderItem={(item, _idx, isDup) => (
               <HoverCard
                 item={item}

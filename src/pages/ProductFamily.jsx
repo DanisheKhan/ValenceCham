@@ -47,7 +47,7 @@ export function ProductFamily() {
             <Button
               to={localePath(lang, `/contact?family=${encodeURIComponent(family.slug)}`)}
               variant="primary"
-              className="w-full rounded-xl sm:w-auto"
+              className="w-full rounded-full sm:w-auto"
             >
               {copy.productDetail.discussApplication}
             </Button>

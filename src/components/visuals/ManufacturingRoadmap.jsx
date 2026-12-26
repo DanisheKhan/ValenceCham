@@ -3,13 +3,12 @@ import { ArrowRight, Building2, Layers, Settings2 } from "lucide-react";
 import { company } from "@/data/company";
 import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang } from "@/i18n";
-import { MobileCardMarquee } from "@/components/ui/MobileCardMarquee";
 import { cn } from "@/lib/utils";
 
 /**
  * Architectural 3-stage manufacturing disclosure roadmap exclusive to Company.jsx.
- * Strictly mirrors approved plans copy (replaces the duplicate PolandHubBand globe
- * previously mirrored from Home.jsx) and links cleanly back to /#poland-hub for the map.
+ * - Mobile / tablet (< lg): clean vertical connected timeline so sequential stages read naturally.
+ * - Desktop (lg+): horizontal connecting spine + 3-column grid.
  */
 export function ManufacturingRoadmap() {
   const lang = useLang();
@@ -77,71 +76,71 @@ export function ManufacturingRoadmap() {
 
   return (
     <div className="mt-8 sm:mt-10">
-      {/* Mobile / tablet: compact infinite-scrolling stage cards */}
-      <div className="lg:hidden">
-        <MobileCardMarquee
-          items={stages.map((s) => ({ ...s, key: s.step }))}
-          durationSeconds={32}
-          cardClassName="w-[272px]"
-          renderItem={(stage) => {
-            const Icon = stage.icon;
-            const isCurrent = stage.status === "current";
-            return (
+      {/* Mobile / tablet: vertical connected timeline reading naturally 01 → 02 → 03 */}
+      <ol className="relative space-y-4 lg:hidden">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-5 bottom-5 left-[19px] w-px bg-gradient-to-b from-green-700/50 via-border to-border"
+        />
+        {stages.map((stage) => {
+          const Icon = stage.icon;
+          const isCurrent = stage.status === "current";
+          return (
+            <li key={stage.step} className="relative flex items-start gap-4">
+              <span
+                className={cn(
+                  "relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-xl border",
+                  isCurrent
+                    ? "border-green-700 bg-green-700 text-white shadow-[0_8px_20px_-10px_rgba(15,107,79,0.5)]"
+                    : "border-border bg-white text-green-700",
+                )}
+              >
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+
               <article
                 className={cn(
-                  "flex h-full flex-col justify-between rounded-2xl border p-5",
+                  "min-w-0 flex-1 rounded-2xl border p-4 sm:p-5",
                   isCurrent
-                    ? "border-green-700/35 bg-white shadow-[0_14px_34px_-22px_rgba(15,107,79,0.28)]"
+                    ? "border-green-700/30 bg-white shadow-[0_12px_28px_-22px_rgba(15,107,79,0.28)]"
                     : "border-border bg-white/85",
                 )}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={cn(
-                        "inline-flex size-9 items-center justify-center rounded-xl border",
-                        isCurrent
-                          ? "border-green-700 bg-green-700 text-white"
-                          : "border-border bg-green-50 text-green-700",
-                      )}
-                    >
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.68rem] font-semibold",
-                        isCurrent
-                          ? "bg-green-100 text-green-900"
-                          : "bg-green-50 text-brand-muted",
-                      )}
-                    >
-                      {isCurrent && (
-                        <span
-                          aria-hidden="true"
-                          className="size-1.5 rounded-full bg-green-700"
-                        />
-                      )}
-                      {stage.badge}
-                    </span>
-                  </div>
-                  <p className="mt-4 tabular-nums text-[0.68rem] font-semibold tracking-[0.12em] text-green-700 uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="tabular-nums text-[0.65rem] font-semibold tracking-[0.12em] text-green-700 uppercase">
                     {lang === "pl" ? `Etap ${stage.step}` : `Stage ${stage.step}`}
                   </p>
-                  <h3 className="mt-1 text-base font-semibold leading-snug tracking-[-0.016em] text-green-900">
-                    {stage.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-brand-muted">
-                    {stage.body}
-                  </p>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.68rem] font-semibold",
+                      isCurrent
+                        ? "bg-green-100 text-green-900"
+                        : "bg-green-50 text-brand-muted",
+                    )}
+                  >
+                    {isCurrent && (
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 rounded-full bg-green-700"
+                      />
+                    )}
+                    {stage.badge}
+                  </span>
                 </div>
-                <div className="mt-5 border-t border-border/75 pt-3.5 text-xs font-medium text-green-900/80">
-                  <span className="tabular-nums">{stage.detail}</span>
-                </div>
+                <h3 className="mt-2 text-[0.95rem] font-semibold leading-snug tracking-[-0.016em] text-green-900">
+                  {stage.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
+                  {stage.body}
+                </p>
+                <p className="mt-3 border-t border-border/75 pt-2.5 text-xs font-medium tabular-nums text-green-900/80">
+                  {stage.detail}
+                </p>
               </article>
-            );
-          }}
-        />
-      </div>
+            </li>
+          );
+        })}
+      </ol>
 
       {/* Desktop: subtle horizontal connecting spine + 3-column grid */}
       <div className="relative hidden gap-5 lg:grid lg:grid-cols-3">
@@ -157,7 +156,7 @@ export function ManufacturingRoadmap() {
             <article
               key={stage.step}
               className={cn(
-                "relative flex flex-col justify-between rounded-2xl border p-5 transition-colors duration-300 sm:p-6",
+                "relative flex flex-col justify-between rounded-2xl border p-6 transition-colors duration-350",
                 isCurrent
                   ? "border-green-700/35 bg-white shadow-[0_14px_34px_-22px_rgba(15,107,79,0.28)]"
                   : "border-border bg-white/80 hover:border-green-700/25 hover:bg-white",
@@ -216,13 +215,13 @@ export function ManufacturingRoadmap() {
       <div className="mt-6 flex justify-start sm:justify-end">
         <Link
           to={`${localePath(lang, "/")}#poland-hub`}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 transition-colors hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 transition-colors duration-350 hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
         >
           {lang === "pl"
             ? "Zobacz lokalizację Gorzna na mapie Europy"
             : "View Gorzno on the Europe map"}
           <ArrowRight
-            className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+            className="size-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:translate-x-1"
             aria-hidden="true"
           />
         </Link>

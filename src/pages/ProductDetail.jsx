@@ -181,7 +181,7 @@ export function ProductDetail() {
             <div className="mt-8">
               <Link
                 to={localePath(lang, `/products/${family.slug}`)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-green-700 transition-colors hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-green-700 transition-colors duration-350 hover:text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 {copy.productDetail.backToFamily}
@@ -217,7 +217,7 @@ export function ProductDetail() {
                       <li key={industry.slug}>
                         <Link
                           to={localePath(lang, `/industries/${industry.slug}`)}
-                          className="inline-flex rounded-lg bg-green-100 px-3 py-1.5 text-xs font-medium text-green-900 transition-[background-color,color,transform] duration-300 hover:-translate-y-px hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+                          className="inline-flex rounded-full bg-green-100 px-3 py-1.5 text-xs font-medium text-green-900 transition-colors duration-350 hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
                         >
                           {getLocalized(industry.name, lang)}
                         </Link>
@@ -277,8 +277,13 @@ export function ProductDetail() {
             <div className="mt-5 sm:hidden">
               <MobileCardMarquee
                 items={relatedProducts.map((item) => ({ ...item, key: item.slug }))}
-                durationSeconds={26}
-                cardClassName="w-[248px]"
+                autoPlay={false}
+                cardClassName="w-[78vw] max-w-[300px]"
+                ariaLabel={
+                  lang === "pl"
+                    ? "Powiązane kategorie w tej grupie"
+                    : "Related categories in this family"
+                }
                 renderItem={(item, _idx, isDup) => (
                   <ProductCard product={item} tabIndex={isDup ? -1 : undefined} />
                 )}

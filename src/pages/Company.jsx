@@ -7,6 +7,7 @@ import { manufacturing } from "@/data/manufacturing";
 import { getCurrentDocuments } from "@/lib/catalog";
 import { getLocalized, hasItems, hasValue } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
+import { FLUENT_EASE } from "@/lib/motion";
 import { SEO } from "@/components/seo/SEO";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Section } from "@/components/ui/Section";
@@ -25,7 +26,7 @@ function FocusGlyph({ type }) {
       aria-hidden="true"
       viewBox="0 0 36 36"
       fill="none"
-      className="size-10 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+      className="size-10 transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.02]"
     >
       <circle
         cx="18"
@@ -135,7 +136,7 @@ function ProcurementFaq() {
                     initial={prefersReduced ? false : { opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
-                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.48, ease: FLUENT_EASE }}
                     className="overflow-hidden"
                   >
                     <p className="px-4 pb-4 text-sm leading-relaxed text-brand-muted sm:px-5">

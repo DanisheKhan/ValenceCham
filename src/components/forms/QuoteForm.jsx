@@ -9,6 +9,7 @@ import { getLocalized } from "@/lib/visibility";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { Button } from "@/components/ui/Button";
 import { StatefulButton } from "@/components/ui/stateful-button";
+import { FLUENT_EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -29,7 +30,7 @@ function FieldError({ id, message }) {
           initial={prefersReduced ? false : { opacity: 0, y: -3 }}
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReduced ? undefined : { opacity: 0, y: -3 }}
-          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.38, ease: FLUENT_EASE }}
           className="mt-1.5 text-xs font-medium text-[#B42318]"
         >
           {message}
@@ -270,7 +271,7 @@ export function QuoteForm({ compact = false }) {
           initial={prefersReduced ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.52, ease: FLUENT_EASE }}
           className="rounded-xl border border-mint bg-green-50 p-6 sm:p-8"
         >
           <div className="flex items-start gap-3">
@@ -305,7 +306,7 @@ export function QuoteForm({ compact = false }) {
           initial={prefersReduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={prefersReduced ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.25 }}
+          transition={{ duration: 0.45, ease: FLUENT_EASE }}
           className="space-y-5"
         >
           {/* Prefilled product context */}
@@ -600,7 +601,7 @@ export function QuoteForm({ compact = false }) {
                   initial={prefersReduced ? false : { opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.42, ease: FLUENT_EASE }}
                   className="flex items-start gap-2.5 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-xs leading-relaxed text-[#7A271A]"
                 >
                   <AlertCircle

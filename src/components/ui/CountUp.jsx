@@ -4,7 +4,7 @@ import { useInView, useReducedMotion } from "framer-motion";
 /**
  * Smooth GPU-friendly integer count-up triggered once when scrolled into view.
  */
-export function CountUp({ to, duration = 900, className = "" }) {
+export function CountUp({ to, duration = 1450, className = "" }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, amount: "some" });
   const prefersReduced = useReducedMotion();
@@ -18,8 +18,8 @@ export function CountUp({ to, duration = 900, className = "" }) {
 
     function frame(now) {
       const progress = Math.min(1, (now - start) / duration);
-      // Quartic ease-out for calm laboratory precision
-      const eased = 1 - Math.pow(1 - progress, 4);
+      // Serene cubic ease-out for calm precision
+      const eased = 1 - Math.pow(1 - progress, 3);
       setValue(Math.round(to * eased));
       if (progress < 1) {
         rafId = requestAnimationFrame(frame);

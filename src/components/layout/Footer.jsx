@@ -6,11 +6,10 @@ import { families } from "@/data/families";
 import { getPublishedProducts } from "@/lib/catalog";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { getLocalized } from "@/lib/visibility";
+import { FLUENT_EASE } from "@/lib/motion";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { BrandLogo } from "./BrandLogo";
 import { LanguageSwitch } from "./LanguageSwitch";
-
-const EASE = [0.16, 1, 0.3, 1];
 
 export function Footer() {
   const lang = useLang();
@@ -45,7 +44,7 @@ export function Footer() {
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.45, ease: EASE }}
+          transition={{ duration: 0.78, ease: FLUENT_EASE }}
           className="flex flex-col gap-5 pb-9 md:flex-row md:items-center md:justify-between"
         >
           <div>
@@ -59,24 +58,24 @@ export function Footer() {
             </h2>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
             <Link
               to={localePath(lang, "/contact")}
-              className="vc-cta-sheen group inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-mint px-5 text-sm font-semibold text-green-900 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:h-10 sm:w-auto"
+              className="vc-cta-sheen group inline-flex h-10.5 min-w-0 items-center justify-center gap-1 rounded-full bg-mint px-2.5 text-[0.78rem] font-semibold whitespace-nowrap text-green-900 transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-green-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:h-10 sm:w-auto sm:gap-2 sm:px-5 sm:text-sm"
             >
               <span>{copy.nav.requestQuote}</span>
               <ArrowRight
-                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                className="size-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 sm:size-4"
                 aria-hidden="true"
               />
             </Link>
             <Link
               to={localePath(lang, "/products")}
-              className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-white/22 px-5 text-sm font-medium text-white/90 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:h-10 sm:w-auto"
+              className="inline-flex h-10.5 min-w-0 items-center justify-center gap-1.5 rounded-full border border-white/22 px-2.5 text-[0.78rem] font-medium whitespace-nowrap text-white/90 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:h-10 sm:w-auto sm:px-5 sm:text-sm"
             >
               {lang === "pl"
                 ? `Katalog (${totalProducts})`
-                : `Browse ${totalProducts} categories`}
+                : `${totalProducts} categories`}
             </Link>
           </div>
         </motion.div>
@@ -87,30 +86,30 @@ export function Footer() {
           initial={prefersReduced ? false : { scaleX: 0 }}
           whileInView={{ scaleX: 1 }}
           viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.65, ease: EASE }}
+          transition={{ duration: 1.0, ease: FLUENT_EASE }}
           className="h-px w-full origin-left bg-white/15"
         />
 
-        {/* 2. Strictly aligned 4-column directory (zero truncation, uniform hover) */}
+        {/* 2. Compact 2-col directory on mobile, aligned 4-col directory on desktop */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.45, delay: 0.08, ease: EASE }}
-          className="grid grid-cols-1 gap-9 py-10 sm:grid-cols-2 md:grid-cols-12 md:gap-8"
+          transition={{ duration: 0.78, delay: 0.12, ease: FLUENT_EASE }}
+          className="grid grid-cols-2 gap-x-5 gap-y-7 py-8 sm:gap-x-8 sm:gap-y-9 sm:py-10 md:grid-cols-12 md:gap-8"
         >
           {/* Brand */}
-          <div className="md:col-span-3">
+          <div className="col-span-2 border-b border-white/10 pb-6 md:col-span-3 md:border-b-0 md:pb-0">
             <Link
               to={localePath(lang)}
               className="inline-flex rounded-md py-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mint"
             >
               <BrandLogo variant="dark" stacked />
             </Link>
-            <p className="mt-3.5 max-w-[240px] text-sm leading-relaxed text-white/70">
+            <p className="mt-3 max-w-[280px] text-sm leading-relaxed text-white/70 md:mt-3.5 md:max-w-[240px]">
               {copy.footer.tagline}
             </p>
-            <p className="mt-4 inline-flex items-center gap-2 text-xs text-white/60">
+            <p className="mt-3 inline-flex items-center gap-2 text-xs text-white/60 md:mt-4">
               <span className="size-1.5 rounded-full bg-mint" aria-hidden="true" />
               <span>
                 {company.city}, {getLocalized(company.country, lang)}
@@ -118,17 +117,17 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Product families — flush-left aligned, same underline hover as nav */}
-          <div className="md:col-span-3">
-            <h3 className="text-[0.6875rem] font-semibold tracking-[0.14em] text-mint uppercase">
+          {/* Product families — side-by-side with Navigation on mobile */}
+          <div className="col-span-1 md:col-span-3">
+            <h3 className="text-[0.65rem] font-semibold tracking-[0.14em] text-mint uppercase sm:text-[0.6875rem]">
               {copy.nav.products}
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5">
               {families.map((family) => (
                 <li key={family.slug}>
                   <Link
                     to={localePath(lang, `/products/${family.slug}`)}
-                    className="vc-link-underline text-left text-sm leading-snug text-white/80 transition-colors duration-200 hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+                    className="vc-link-underline text-left text-[0.8125rem] leading-snug text-white/80 transition-colors duration-200 hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:text-sm"
                   >
                     {getLocalized(family.name, lang)}
                   </Link>
@@ -138,16 +137,16 @@ export function Footer() {
           </div>
 
           {/* Navigation */}
-          <div className="md:col-span-2">
-            <h3 className="text-[0.6875rem] font-semibold tracking-[0.14em] text-mint uppercase">
+          <div className="col-span-1 md:col-span-2">
+            <h3 className="text-[0.65rem] font-semibold tracking-[0.14em] text-mint uppercase sm:text-[0.6875rem]">
               {copy.footer.navHeading}
             </h3>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-2.5">
               {navLinks.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="vc-link-underline text-sm leading-snug text-white/80 transition-colors duration-200 hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+                    className="vc-link-underline text-[0.8125rem] leading-snug text-white/80 transition-colors duration-200 hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:text-sm"
                   >
                     {link.label}
                   </Link>
@@ -156,16 +155,18 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Company & Contact — generous 4-col width so email never truncates */}
-          <div className="md:col-span-4">
-            <h3 className="text-[0.6875rem] font-semibold tracking-[0.14em] text-mint uppercase">
+          {/* Company & Contact — framed inset card on mobile, open column on desktop */}
+          <div className="col-span-2 rounded-xl border border-white/10 bg-white/[0.04] p-4 md:col-span-4 md:rounded-none md:border-0 md:bg-transparent md:p-0">
+            <h3 className="text-[0.65rem] font-semibold tracking-[0.14em] text-mint uppercase sm:text-[0.6875rem]">
               {copy.footer.contactHeading}
             </h3>
-            <address className="mt-4 space-y-2 text-sm not-italic leading-relaxed text-white/80">
+            <address className="mt-3 space-y-2 text-sm not-italic leading-relaxed text-white/80 md:mt-4">
               <p className="font-semibold text-white">{company.legal}</p>
-              <p className="text-white/70">{getLocalized(company.address, lang)}</p>
+              <p className="text-xs leading-relaxed text-white/70 sm:text-sm">
+                {getLocalized(company.address, lang)}
+              </p>
 
-              <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs tabular-nums text-white/65">
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 text-xs tabular-nums text-white/65">
                 {company.registration.map((item) => (
                   <span key={item.label} className="inline-flex items-center gap-1">
                     <span>
@@ -176,13 +177,13 @@ export function Footer() {
                       value={item.value}
                       label={`${lang === "pl" ? "Kopiuj" : "Copy"} ${item.label}`}
                       copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                      className="size-5 opacity-60 hover:opacity-100"
+                      className="size-6 opacity-70 hover:opacity-100 md:size-5 md:opacity-60"
                     />
                   </span>
                 ))}
               </div>
 
-              <div className="space-y-1.5 pt-2">
+              <div className="space-y-1.5 border-t border-white/10 pt-3 md:border-t-0 md:pt-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <a
                     href={`mailto:${company.email}`}
@@ -196,7 +197,7 @@ export function Footer() {
                     value={company.email}
                     label={lang === "pl" ? "Kopiuj email" : "Copy email"}
                     copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                    className="size-7 opacity-70 hover:opacity-100 sm:size-5 sm:opacity-60"
+                    className="size-7 opacity-75 hover:opacity-100 md:size-5 md:opacity-60"
                   />
                 </div>
 
@@ -212,7 +213,7 @@ export function Footer() {
                     value={company.phone}
                     label={lang === "pl" ? "Kopiuj telefon" : "Copy phone"}
                     copiedLabel={lang === "pl" ? "Skopiowano" : "Copied"}
-                    className="size-7 opacity-70 hover:opacity-100 sm:size-5 sm:opacity-60"
+                    className="size-7 opacity-75 hover:opacity-100 md:size-5 md:opacity-60"
                   />
                 </div>
               </div>
@@ -222,17 +223,17 @@ export function Footer() {
 
         {/* 3. Compact bottom legal & utility bar */}
         <div className="flex flex-col gap-3 border-t border-white/12 pt-5 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <p>{copy.footer.rights(year)}</p>
+          <div className="flex items-center justify-between gap-4 sm:justify-start sm:gap-x-5">
+            <p className="min-w-0">{copy.footer.rights(year)}</p>
             <Link
               to={localePath(lang, "/privacy")}
-              className="vc-link-underline text-white/75 transition-colors hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+              className="vc-link-underline shrink-0 text-white/75 transition-colors hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
             >
               {copy.nav.privacy}
             </Link>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
+          <div className="flex items-center justify-between gap-4 sm:justify-end">
             <div className="[&_a]:text-white/60 [&_a:hover]:text-mint [&_span[aria-current]]:text-white [&_span[aria-hidden]]:text-white/25">
               <LanguageSwitch />
             </div>
@@ -240,7 +241,7 @@ export function Footer() {
               type="button"
               onClick={scrollToTop}
               aria-label={lang === "pl" ? "Wróć na górę" : "Back to top"}
-              className="group inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:min-h-0 sm:px-3 sm:py-1"
+              className="group inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1 text-xs font-medium text-white/80 transition-colors duration-200 hover:border-mint hover:text-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint sm:px-3"
             >
               <ArrowUp
                 className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
@@ -257,7 +258,7 @@ export function Footer() {
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.6, ease: EASE }}
+          transition={{ duration: 0.95, ease: FLUENT_EASE }}
           className="mt-6 select-none overflow-hidden text-center text-[clamp(1.65rem,9.6vw,7.75rem)] font-bold leading-[0.86] tracking-[0.06em] whitespace-nowrap text-white/[0.045]"
         >
           VALENCE CHEM

@@ -32,6 +32,7 @@
   --input: var(--border);
   --ring: var(--green-700);
   --radius: 0.75rem;
+  --ease-fluent: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 @theme inline {
@@ -143,7 +144,7 @@
   }
 }
 
-/* Premium velvety-smooth interactive card hover (cursor-tracked spotlight + GPU-composited) */
+/* Calm, velvety-smooth interactive card hover (cursor-tracked spotlight + GPU-composited) */
 .vc-card-interactive {
   position: relative;
   overflow: hidden;
@@ -153,9 +154,9 @@
   --mx: 100%;
   --my: 0%;
   transition:
-    transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 720ms var(--ease-fluent),
+    border-color 640ms var(--ease-fluent),
+    box-shadow 760ms var(--ease-fluent);
 }
 
 .vc-card-interactive::before {
@@ -163,14 +164,14 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    360px circle at var(--mx) var(--my),
-    rgba(115, 228, 191, 0.22),
-    rgba(217, 245, 232, 0.32) 32%,
-    rgba(241, 251, 246, 0.14) 52%,
-    transparent 76%
+    380px circle at var(--mx) var(--my),
+    rgba(115, 228, 191, 0.16),
+    rgba(217, 245, 232, 0.24) 34%,
+    rgba(241, 251, 246, 0.1) 56%,
+    transparent 78%
   );
   opacity: 0;
-  transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 720ms var(--ease-fluent);
   pointer-events: none;
   z-index: 0;
 }
@@ -182,11 +183,11 @@
 
 .vc-card-interactive:hover,
 .vc-card-interactive:focus-visible {
-  transform: translateY(-3px);
-  border-color: rgba(15, 107, 79, 0.28);
+  transform: translateY(-1.5px);
+  border-color: rgba(15, 107, 79, 0.24);
   box-shadow:
-    0 2px 6px rgba(18, 51, 43, 0.03),
-    0 20px 44px -22px rgba(15, 107, 79, 0.24);
+    0 2px 6px rgba(18, 51, 43, 0.025),
+    0 16px 36px -22px rgba(15, 107, 79, 0.18);
 }
 
 .vc-card-interactive:hover::before,
@@ -195,8 +196,8 @@
 }
 
 .vc-card-interactive:active {
-  transform: translateY(-1px);
-  transition-duration: 180ms;
+  transform: translateY(0);
+  transition-duration: 320ms;
 }
 
 /* Optional whisper-subtle 3D perspective tilt on fine-pointer desktops */
@@ -204,15 +205,15 @@
   .vc-card-tilt {
     --rx: 0deg;
     --ry: 0deg;
-    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
   }
 
   .vc-card-tilt:hover {
-    transform: perspective(1000px) translateY(-3px) rotateX(var(--rx)) rotateY(var(--ry));
+    transform: perspective(1100px) translateY(-1.5px) rotateX(var(--rx)) rotateY(var(--ry));
     transition:
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 420ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 480ms cubic-bezier(0.16, 1, 0.3, 1);
+      transform 420ms var(--ease-fluent),
+      border-color 620ms var(--ease-fluent),
+      box-shadow 680ms var(--ease-fluent);
   }
 }
 
@@ -234,7 +235,7 @@
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 540ms var(--ease-fluent);
 }
 
 .vc-link-underline:hover::after,
@@ -253,26 +254,26 @@
 }
 
 .vc-route-loader {
-  animation: vc-route-progress 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: vc-route-progress 1.9s var(--ease-fluent) infinite;
 }
 
-/* Radar pulse ring for the Poland hub beacon */
+/* Calm breathing pulse ring for the Poland hub beacon */
 @keyframes vc-beacon-pulse {
   0% {
-    transform: scale(0.7);
-    opacity: 0.7;
+    transform: scale(0.8);
+    opacity: 0.55;
   }
   100% {
-    transform: scale(2.4);
+    transform: scale(2.05);
     opacity: 0;
   }
 }
 
 .vc-beacon-ring {
-  animation: vc-beacon-pulse 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: vc-beacon-pulse 4.4s var(--ease-fluent) infinite;
 }
 
-/* Gentle SVG data-flow dash animation for the Chemistry Explorer graph */
+/* Serene SVG data-flow dash animation */
 @keyframes vc-flow-dash {
   to {
     stroke-dashoffset: -28;
@@ -280,10 +281,10 @@
 }
 
 .vc-flow-line {
-  animation: vc-flow-dash 1.8s linear infinite;
+  animation: vc-flow-dash 3.6s linear infinite;
 }
 
-/* Subtle sliding sheen sweep on primary footer CTA */
+/* Subtle slow sheen sweep on primary footer CTA */
 .vc-cta-sheen {
   position: relative;
   overflow: hidden;
@@ -297,11 +298,11 @@
   background: linear-gradient(
     110deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0.28) 50%,
     transparent 80%
   );
   transform: translateX(-120%);
-  transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 1.05s var(--ease-fluent);
   pointer-events: none;
 }
 
@@ -313,8 +314,8 @@
 .vc-row-interactive {
   position: relative;
   transition:
-    background-color 460ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 380ms ease;
+    background-color 560ms var(--ease-fluent),
+    color 460ms var(--ease-fluent);
 }
 
 .vc-row-interactive::before {
@@ -325,11 +326,11 @@
   border-radius: 9999px;
   background-color: var(--green-700);
   opacity: 0;
-  transform: scaleY(0.4);
+  transform: scaleY(0.5);
   transform-origin: center;
   transition:
-    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 540ms var(--ease-fluent),
+    transform 640ms var(--ease-fluent);
   pointer-events: none;
 }
 
@@ -378,4 +379,49 @@
 }
 .vc-no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Liquid mobile card carousel (compositor-only, zero mid-scroll repaint) */
+.vc-liquid-slide {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.vc-liquid-slide > div > * {
+  border-color: var(--border);
+  box-shadow: 0 10px 24px -18px rgba(15, 107, 79, 0.18);
+  transition:
+    border-color 520ms var(--ease-fluent),
+    transform 380ms var(--ease-fluent);
+}
+
+.vc-liquid-slide[data-active="true"] > div > * {
+  border-color: rgba(15, 107, 79, 0.3);
+}
+
+@keyframes vc-liquid-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.vc-liquid-progress-fill {
+  transform-origin: left center;
+  will-change: transform;
+  animation: vc-liquid-progress 5.2s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vc-liquid-slide {
+    will-change: auto;
+    transition: none;
+  }
+  .vc-liquid-progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
 }

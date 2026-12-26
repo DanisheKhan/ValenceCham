@@ -2,6 +2,7 @@ import { Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslations } from "@/i18n";
+import { FLUENT_EASE, MOTION_DURATION } from "@/lib/motion";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 
@@ -71,10 +72,10 @@ export function Layout() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={pathname}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: MOTION_DURATION.route, ease: FLUENT_EASE }}
               >
                 <Outlet />
               </motion.div>

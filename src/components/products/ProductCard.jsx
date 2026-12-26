@@ -14,7 +14,6 @@ export function ProductCard({ product, showFamily = false, familyName, tabIndex 
       as={Link}
       to={href}
       tabIndex={tabIndex}
-      tilt
       className="group flex h-full flex-col justify-between rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
     >
       <div>
@@ -23,7 +22,7 @@ export function ProductCard({ product, showFamily = false, familyName, tabIndex 
             {familyName}
           </p>
         )}
-        <h3 className="text-[0.96875rem] font-semibold leading-snug text-green-900 transition-colors duration-200 group-hover:text-green-700">
+        <h3 className="text-[0.96875rem] font-semibold leading-snug text-green-900 transition-colors duration-350 group-hover:text-green-700">
           {getLocalized(product.name, lang)}
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-brand-muted">
@@ -34,9 +33,9 @@ export function ProductCard({ product, showFamily = false, familyName, tabIndex 
       <div className="mt-5 flex justify-end border-t border-border/70 pt-3.5">
         <span
           aria-hidden="true"
-          className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-green-50/70 text-green-700 transition-[background-color,border-color,color] duration-200 group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white"
+          className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-green-50/70 text-green-700 transition-[background-color,border-color,color] duration-350 group-hover:border-green-700 group-hover:bg-green-700 group-hover:text-white"
         >
-          <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-px" />
+          <ArrowRight className="size-3.5 transition-transform duration-350 group-hover:translate-x-px" />
         </span>
       </div>
     </InteractiveCard>
@@ -58,7 +57,7 @@ export function ProductRow({ product, subtitleMeta }) {
       >
         <div className="flex items-start justify-between gap-3 md:col-span-5 md:block">
           <div className="min-w-0">
-            <span className="text-[0.9375rem] font-semibold text-green-900 transition-colors duration-200 group-hover:text-green-700">
+            <span className="text-[0.9375rem] font-semibold text-green-900 transition-colors duration-350 group-hover:text-green-700">
               {getLocalized(product.name, lang)}
             </span>
             {hasValue(subtitleMeta) && (
@@ -80,7 +79,7 @@ export function ProductRow({ product, subtitleMeta }) {
         <div className="hidden md:col-span-1 md:flex md:justify-end">
           <span
             aria-hidden="true"
-            className="inline-flex size-7 items-center justify-center rounded-full text-brand-muted transition-[background-color,color,transform] duration-200 group-hover:translate-x-0.5 group-hover:bg-green-100 group-hover:text-green-700"
+            className="inline-flex size-7 items-center justify-center rounded-full text-brand-muted transition-[background-color,color,transform] duration-350 group-hover:translate-x-0.5 group-hover:bg-green-100 group-hover:text-green-700"
           >
             <ArrowRight className="size-4" />
           </span>

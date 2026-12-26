@@ -3,12 +3,11 @@ import { ArrowRight, FileCheck2, FlaskConical, MapPinCheck } from "lucide-react"
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
-import { MobileCardMarquee } from "@/components/ui/MobileCardMarquee";
 
 /**
  * Distinct executive "How we work" band exclusive to Home.jsx.
- * Grounded strictly in Valence Chem's approved quality & documentation copy
- * (replaces the duplicate DocumentationFlow previously mirrored from Company.jsx).
+ * - Mobile (< md): compact hairline-divided 3-row editorial list (zero carousel fatigue).
+ * - Desktop (md+): crisp 3-column card grid.
  */
 export function SupplyStandardsBand() {
   const lang = useLang();
@@ -66,9 +65,9 @@ export function SupplyStandardsBand() {
   return (
     <Section tone="white" bordered ariaLabelledBy="home-standards-heading">
       <Reveal>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <p className="text-[0.7rem] font-semibold tracking-[0.14em] text-green-700 uppercase">
+            <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-green-700 uppercase sm:text-[0.7rem]">
               {lang === "pl" ? "Standardy współpracy" : "Technical standards"}
             </p>
             <h2
@@ -82,53 +81,49 @@ export function SupplyStandardsBand() {
           </div>
           <Link
             to={localePath(lang, "/company#quality-documents")}
-            className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 transition-colors hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 transition-colors duration-350 hover:text-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
           >
             {copy.nav.qualityDocuments}
             <ArrowRight
-              className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+              className="size-4 transition-transform duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:translate-x-1"
               aria-hidden="true"
             />
           </Link>
         </div>
       </Reveal>
 
-      {/* Mobile: infinite horizontal card strip */}
-      <Reveal delay={0.06} className="mt-7 md:hidden">
-        <MobileCardMarquee
-          items={pillars.map((p) => ({ ...p, key: p.num }))}
-          durationSeconds={30}
-          direction="right"
-          cardClassName="w-[264px]"
-          renderItem={(pillar) => {
+      {/* Mobile: clean hairline-divided 3-row editorial list for instant scan */}
+      <Reveal delay={0.06} className="mt-6 md:hidden">
+        <ul className="divide-y divide-border/80 overflow-hidden rounded-2xl border border-border bg-green-50/35">
+          {pillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
-              <article className="flex h-full flex-col justify-between rounded-2xl border border-border bg-green-50/45 p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-white text-green-700 shadow-[0_2px_8px_-4px_rgba(18,51,43,0.12)]">
-                      <Icon className="size-[1.05rem]" aria-hidden="true" />
-                    </span>
-                    <span className="tabular-nums text-[0.7rem] font-semibold tracking-[0.08em] text-brand-muted/75">
-                      {pillar.num}
+              <li key={pillar.num} className="p-4.5">
+                <div className="flex items-start gap-3.5">
+                  <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-green-700 shadow-[0_2px_8px_-4px_rgba(18,51,43,0.12)]">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="text-[0.95rem] font-semibold leading-snug tracking-[-0.016em] text-green-900">
+                        {pillar.title}
+                      </h3>
+                      <span className="shrink-0 tabular-nums text-[0.65rem] font-semibold text-brand-muted/75">
+                        {pillar.num}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-brand-muted">
+                      {pillar.body}
+                    </p>
+                    <span className="mt-2.5 inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-[0.68rem] font-semibold text-green-700 ring-1 ring-inset ring-border">
+                      {pillar.meta}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-semibold leading-snug tracking-[-0.018em] text-green-900">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-brand-muted">
-                    {pillar.body}
-                  </p>
                 </div>
-                <div className="mt-5 border-t border-border/80 pt-3.5">
-                  <span className="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-[0.68rem] font-semibold text-green-700 ring-1 ring-inset ring-border">
-                    {pillar.meta}
-                  </span>
-                </div>
-              </article>
+              </li>
             );
-          }}
-        />
+          })}
+        </ul>
       </Reveal>
 
       {/* Desktop: 3-column grid */}
@@ -136,11 +131,11 @@ export function SupplyStandardsBand() {
         {pillars.map((pillar, idx) => {
           const Icon = pillar.icon;
           return (
-            <Reveal key={pillar.num} delay={idx * 0.07} className="h-full">
-              <article className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-green-50/45 p-7 transition-colors duration-300 hover:border-green-700/30 hover:bg-green-50/85">
+            <Reveal key={pillar.num} delay={idx * 0.08} className="h-full">
+              <article className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-green-50/45 p-7 transition-colors duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] hover:border-green-700/28 hover:bg-green-50/85">
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-green-700 shadow-[0_2px_8px_-4px_rgba(18,51,43,0.12)] transition-colors duration-300 group-hover:border-green-700/30 group-hover:bg-green-700 group-hover:text-white">
+                    <span className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-green-700 shadow-[0_2px_8px_-4px_rgba(18,51,43,0.12)] transition-colors duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:border-green-700/30 group-hover:bg-green-700 group-hover:text-white">
                       <Icon className="size-[1.15rem]" aria-hidden="true" />
                     </span>
                     <span className="tabular-nums text-[0.7rem] font-semibold tracking-[0.08em] text-brand-muted/75">

@@ -16,7 +16,7 @@ export function BrandLogo({ variant = "light", stacked = false, className }) {
         width={815}
         height={750}
         className={cn(
-          "h-20 w-auto select-none object-contain transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]",
+          "h-20 w-auto select-none object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] hover:scale-[1.015]",
           className,
         )}
       />
@@ -31,7 +31,7 @@ export function BrandLogo({ variant = "light", stacked = false, className }) {
         width={449}
         height={411}
         aria-hidden="true"
-        className="h-7 w-auto shrink-0 select-none object-contain transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/logo:scale-105 sm:h-8"
+        className="h-7 w-auto shrink-0 select-none object-contain transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/logo:scale-[1.02] sm:h-8"
       />
       <span
         className={cn(

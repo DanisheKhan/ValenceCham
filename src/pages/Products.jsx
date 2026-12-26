@@ -11,6 +11,7 @@ import {
   matchesProductQuery,
 } from "@/lib/catalog";
 import { getLocalized } from "@/lib/visibility";
+import { FLUENT_EASE, FLUENT_INDICATOR } from "@/lib/motion";
 import { localePath, useLang, useTranslations } from "@/i18n";
 import { SEO } from "@/components/seo/SEO";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -208,7 +209,7 @@ export function Products() {
                       <motion.span
                         layoutId="vc-products-underline"
                         aria-hidden="true"
-                        transition={{ type: "spring", stiffness: 260, damping: 32 }}
+                        transition={FLUENT_INDICATOR}
                         className="absolute inset-x-0 -bottom-px h-[2px] bg-green-700"
                       />
                     ))}
@@ -295,7 +296,7 @@ export function Products() {
               type="button"
               onClick={() => updateParams({ filter: null })}
               className={cn(
-                "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-8",
+                "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-350 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-8",
                 selectedSlug === "all"
                   ? "border-green-700 bg-green-700 text-white"
                   : "border-border bg-white text-green-900 hover:border-green-700/40 hover:bg-green-50",
@@ -321,7 +322,7 @@ export function Products() {
                   title={chip.fullLabel}
                   onClick={() => updateParams({ filter: active ? null : chip.slug })}
                   className={cn(
-                    "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-8",
+                    "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap transition-colors duration-350 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 sm:h-8",
                     active
                       ? "border-green-700 bg-green-700 text-white"
                       : "border-border bg-white text-green-900 hover:border-green-700/40 hover:bg-green-50",
@@ -342,9 +343,18 @@ export function Products() {
           </div>
 
           {(query || selectedSlug !== "all") && (
-            <p className="text-xs font-medium tabular-nums text-brand-muted">
-              {copy.products.itemCount(matchedCount)}
-            </p>
+            <div className="flex items-center gap-3 text-xs">
+              <p className="font-medium tabular-nums text-brand-muted">
+                {copy.products.itemCount(matchedCount)}
+              </p>
+              <button
+                type="button"
+                onClick={() => updateParams({ q: null, filter: null })}
+                className="cursor-pointer rounded-full border border-border bg-white px-2.5 py-1 text-[0.7rem] font-semibold text-green-700 transition-colors duration-350 hover:border-green-700/40 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+              >
+                {lang === "pl" ? "Wyczyść filtry" : "Reset filters"}
+              </button>
+            </div>
           )}
         </div>
 
@@ -361,7 +371,7 @@ export function Products() {
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? undefined : { opacity: 0 }}
-              transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.48, ease: FLUENT_EASE }}
               className="space-y-12"
             >
               {groups.length === 0 ? (

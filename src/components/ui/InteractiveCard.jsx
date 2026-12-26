@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function InteractiveCard({
   as: Component = "div",
   tilt = false,
-  maxTilt = 2.6,
+  maxTilt = 1.4,
   className,
   children,
   onPointerMove,

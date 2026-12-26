@@ -8,7 +8,7 @@ export function FamilyMotif({ slug, className = "size-11" }) {
       aria-hidden="true"
       viewBox="0 0 44 44"
       fill="none"
-      className={`shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${className}`}
+      className={`shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.02] ${className}`}
     >
       <circle
         cx="22"
@@ -17,7 +17,7 @@ export function FamilyMotif({ slug, className = "size-11" }) {
         className="fill-green-50 stroke-border transition-colors duration-500 group-hover:fill-green-100/80 group-hover:stroke-mint"
       />
       {slug === "fuel-additives" && (
-        <g className="origin-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[15deg]">
+        <g className="origin-center transition-transform duration-900 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:rotate-[6deg]">
           <line x1="12" y1="22" x2="32" y2="22" stroke="#73E4BF" strokeWidth="2" />
           <line x1="22" y1="12" x2="22" y2="32" stroke="#0F6B4F" strokeOpacity="0.28" strokeWidth="1.4" />
           <circle cx="13" cy="22" r="3" fill="#0F6B4F" />
@@ -27,7 +27,7 @@ export function FamilyMotif({ slug, className = "size-11" }) {
         </g>
       )}
       {slug === "refinery-chemicals" && (
-        <g className="origin-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[30deg]">
+        <g className="origin-center transition-transform duration-900 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:rotate-[8deg]">
           <polygon
             points="22,11 31.5,16.5 31.5,27.5 22,33 12.5,27.5 12.5,16.5"
             stroke="#73E4BF"
@@ -41,7 +41,7 @@ export function FamilyMotif({ slug, className = "size-11" }) {
         </g>
       )}
       {slug === "organometallic-catalysts-crosslinkers" && (
-        <g className="origin-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:rotate-[-18deg]">
+        <g className="origin-center transition-transform duration-900 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:rotate-[-6deg]">
           <line x1="22" y1="22" x2="12" y2="14" stroke="#73E4BF" strokeWidth="1.7" />
           <line x1="22" y1="22" x2="32" y2="14" stroke="#73E4BF" strokeWidth="1.7" />
           <line x1="22" y1="22" x2="12" y2="30" stroke="#73E4BF" strokeWidth="1.7" />

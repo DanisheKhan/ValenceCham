@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { RotateCcw } from "lucide-react";
 import { parseSdf } from "@/lib/parseSdf";
 import { useLang } from "@/i18n";
 import { MoleculeVisual } from "@/components/ui/MoleculeVisual";
 import { cn } from "@/lib/utils";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const ELEMENT_META = {
   C: { pl: "Węgiel · szkielet organiczny", en: "Carbon · organic backbone" },
@@ -21,13 +17,25 @@ const ELEMENT_META = {
  * adamantane conformer (/models/adamantane.sdf, CID 9238):
  * - Drag-to-orbit with smooth inertia damping + reset button
  * - Raycast hover tooltips inspecting atoms
- * - GSAP ScrollTrigger scroll-driven rotation
- * - Scoped pointer tracking & WebGL fallback
+ * - Lightweight passive scroll-driven rotation (no GSAP dependency)
+ * - Visibility-aware rAF pause & WebGL fallback
  */
-export function MoleculeScene3D({ triggerRef, className = "" }) {
+export function MoleculeScene3D({ triggerRef, className = "", onReady }) {
   const lang = useLang();
   const containerRef = useRef(null);
   const resetViewRef = useRef(null);
+  const onReadyRef = useRef(onReady);
+  const readyFiredRef = useRef(false);
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
+
+  const notifyReady = useCallback(() => {
+    if (readyFiredRef.current) return;
+    readyFiredRef.current = true;
+    onReadyRef.current?.();
+  }, []);
 
   const [fallback, setFallback] = useState(false);
   const [hoveredAtom, setHoveredAtom] = useState(null);
@@ -55,15 +63,21 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
         powerPreference: "high-performance",
       });
     } catch {
-      queueMicrotask(() => setFallback(true));
+      queueMicrotask(() => {
+        setFallback(true);
+        notifyReady();
+      });
       return;
     }
 
     let disposed = false;
     let rafId = 0;
     let envRT;
-    let scrollTween;
     let resizeObserver;
+    let scrollTargetProgress = 0;
+    let scrollCurrentProgress = 0;
+    const baseScrollRot = { x: 0.32, y: -0.45, z: 0.12 };
+    const endScrollRot = { x: 0.92, y: Math.PI * 1.45, z: 0.34 };
 
     const width = Math.max(1, Math.round(container.clientWidth || 520));
     const height = Math.max(1, Math.round(container.clientHeight || 500));
@@ -181,24 +195,26 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
         scrollGroup.add(bond);
       });
 
-      scrollGroup.rotation.set(0.32, -0.45, 0.12);
+      scrollGroup.rotation.set(baseScrollRot.x, baseScrollRot.y, baseScrollRot.z);
       renderer.render(scene, camera);
+      // Notify parent after the first GPU frame is queued to paint
+      requestAnimationFrame(() => {
+        if (!disposed) notifyReady();
+      });
+    }
 
-      if (!prefersReduced) {
-        const triggerEl = triggerRef?.current ?? container;
-        scrollTween = gsap.to(scrollGroup.rotation, {
-          y: Math.PI * 1.45,
-          x: 0.92,
-          z: 0.34,
-          ease: "none",
-          scrollTrigger: {
-            trigger: triggerEl,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1.5,
-          },
-        });
-      }
+    function updateScrollProgress() {
+      if (prefersReduced) return;
+      const triggerEl = triggerRef?.current ?? container;
+      const rect = triggerEl.getBoundingClientRect();
+      const total = Math.max(1, rect.height);
+      const raw = Math.min(1, Math.max(0, -rect.top / total));
+      scrollTargetProgress = raw;
+    }
+
+    if (!prefersReduced) {
+      updateScrollProgress();
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
     }
 
     fetch("/models/adamantane.sdf")
@@ -211,7 +227,10 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
         populateModel(parseSdf(text));
       })
       .catch(() => {
-        if (!disposed) setFallback(true);
+        if (!disposed) {
+          setFallback(true);
+          notifyReady();
+        }
       });
 
     // Orbit drag state with inertia
@@ -320,6 +339,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     function onContextLost(event) {
       event.preventDefault();
       setFallback(true);
+      notifyReady();
     }
 
     const dom = renderer.domElement;
@@ -346,6 +366,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     resizeObserver.observe(container);
 
     let isVisible = true;
+    let isTabActive = !document.hidden;
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
@@ -354,27 +375,40 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
     );
     visibilityObserver.observe(container);
 
+    function onVisibilityChange() {
+      isTabActive = !document.hidden;
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const timer = new THREE.Timer();
     timer.connect(document);
 
     function tick(timestamp) {
       if (disposed) return;
       rafId = requestAnimationFrame(tick);
-      if (!isVisible) return;
+      if (!isVisible || !isTabActive) return;
 
       timer.update(timestamp);
       const elapsed = timer.getElapsed();
-      orbitCurrent.x += (orbitTarget.x - orbitCurrent.x) * 0.1;
-      orbitCurrent.y += (orbitTarget.y - orbitCurrent.y) * 0.1;
-      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
-      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.05;
+      orbitCurrent.x += (orbitTarget.x - orbitCurrent.x) * 0.08;
+      orbitCurrent.y += (orbitTarget.y - orbitCurrent.y) * 0.08;
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.04;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.04;
+      scrollCurrentProgress += (scrollTargetProgress - scrollCurrentProgress) * 0.06;
 
       orbitGroup.rotation.x = orbitCurrent.x;
       orbitGroup.rotation.y = orbitCurrent.y;
 
-      pointerGroup.rotation.x = pointerCurrent.x + Math.sin(elapsed * 0.42) * 0.05;
-      pointerGroup.rotation.y = pointerCurrent.y + elapsed * 0.13;
-      pointerGroup.position.y = Math.sin(elapsed * 0.65) * 0.09;
+      scrollGroup.rotation.x =
+        baseScrollRot.x + (endScrollRot.x - baseScrollRot.x) * scrollCurrentProgress;
+      scrollGroup.rotation.y =
+        baseScrollRot.y + (endScrollRot.y - baseScrollRot.y) * scrollCurrentProgress;
+      scrollGroup.rotation.z =
+        baseScrollRot.z + (endScrollRot.z - baseScrollRot.z) * scrollCurrentProgress;
+
+      pointerGroup.rotation.x = pointerCurrent.x + Math.sin(elapsed * 0.28) * 0.04;
+      pointerGroup.rotation.y = pointerCurrent.y + elapsed * 0.085;
+      pointerGroup.position.y = Math.sin(elapsed * 0.45) * 0.06;
 
       renderer.render(scene, camera);
     }
@@ -388,8 +422,8 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
       if (rafId) cancelAnimationFrame(rafId);
       timer.disconnect();
       timer.dispose();
-      scrollTween?.scrollTrigger?.kill();
-      scrollTween?.kill();
+      window.removeEventListener("scroll", updateScrollProgress);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       resizeObserver?.disconnect();
       visibilityObserver.disconnect();
       dom.removeEventListener("pointerdown", onPointerDown);
@@ -406,7 +440,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
         container.removeChild(dom);
       }
     };
-  }, [triggerRef]);
+  }, [triggerRef, notifyReady]);
 
   if (fallback) {
     return (
@@ -427,7 +461,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
             : "Interactive 3D adamantane molecule model. Drag to rotate."
         }
         className={cn(
-          "relative h-[260px] w-full touch-pan-y select-none sm:h-[380px] lg:h-[500px] lg:touch-none",
+          "relative h-[clamp(176px,27svh,248px)] w-full touch-pan-y select-none sm:h-[310px] lg:h-[500px] lg:touch-none",
           isDragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
@@ -463,7 +497,7 @@ export function MoleculeScene3D({ triggerRef, className = "" }) {
         )}
       </div>
 
-      <p className="mt-1 text-center text-[0.7rem] text-brand-muted/85">
+      <p className="mt-0.5 text-center text-[0.65rem] tracking-[0.03em] text-brand-muted/80 lg:mt-1 lg:text-[0.7rem] lg:tracking-normal">
         <span className="font-semibold text-green-700">C₁₀H₁₆</span>
         {" · "}
         {lang === "pl"
